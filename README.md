@@ -4,15 +4,6 @@ An [Agent Skill](https://agentskills.io) that turns a student's own course mater
 an offline exam-practice page and review notes, built so that AI **helps you study
 instead of studying for you**.
 
-## Why
-
-AI can write a thousand practice questions in minutes. Without guardrails, that kind of
-help can make studying feel easier while you learn less. In one field experiment, students
-who practised with an unrestricted chatbot did better during practice but worse on a later
-exam taken without it; a tutor version that gave hints instead of answers avoided most of
-that harm (Bastani et al., *PNAS* 2025). AI-written questions also contain mistakes:
-studies of LLM-generated quiz items keep finding factual errors and item-writing flaws.
-
 This skill is built around those two problems:
 
 - **You do the learning.** The page makes you answer before it shows any key. You can say
@@ -53,36 +44,8 @@ This skill is built around those two problems:
 
 - It checks the course's AI policy first and stops if study aids are not allowed.
 - It is for practice only, never for graded work.
-- Course materials and generated questions stay in your own folder. This repository
-  contains no course content: `examples/demo` uses three short texts written for the demo.
 
-## Install
 
-Copy the `exam-practice` folder to your agent's skills folder (for Claude Code,
-`~/.claude/skills/`), or upload it as a skill in the Claude app. Other tools that
-support Agent Skills load it the same way. The scripts need Python 3.8+. For PDFs you
-also need `pdftotext` (poppler) or `pip install pypdf`.
-
-Then ask, for example: *"Use exam-practice to build practice for my Midterm 2 from the
-files in this folder."*
-
-## Try the demo
-
-```bash
-cd examples/demo
-python3 ../../scripts/extract_sources.py .
-python3 ../../scripts/check_bank.py . --mark
-python3 ../../scripts/build_app.py .
-python3 ../../scripts/test_app.py .        # needs Playwright
-```
-
-`Demo_Practice.html` is the finished page. `reports/blind-round-1.md` shows what the blind
-check caught in the first draft: 4 of 14 questions had cues that gave the answer away
-(absolute words in the wrong options, a key longer than the rest). They were rewritten and
-passed in round 2.
-
-## Credits
-
-Written by a Penn State student together with Claude (Anthropic). The practice page grew
+Written by a Penn State student together with Claude (Anthropic), I describe, it codes. The practice page grew
 out of study pages made for the student's own courses. Use it for your own study, and
 check anything important against your course materials.
