@@ -1,0 +1,60 @@
+[
+  {
+    "id": "n-cycle",
+    "title": "The policy cycle and its stages",
+    "terms": [
+      "Policy cycle",
+      "Agenda setting",
+      "Policy formulation"
+    ],
+    "body": "The **policy cycle** breaks policy making into five stages: agenda setting, policy formulation, decision making, implementation and evaluation.\n\n### Agenda setting\nOnly some problems, out of the many that could be addressed, receive serious attention. A **focusing event** (a disaster or crisis) can push an issue onto the agenda quickly.\n\n### Policy formulation\nOptions are developed and compared. Tools include:\n- regulation\n- taxes and subsidies\n- direct public provision\n- information campaigns\n\nChoosing a tool is a trade-off between effectiveness, cost and political acceptability.\n\n### Watch out\nThe cycle is a *simplification*: stages overlap, repeat and are sometimes skipped.",
+    "src": [
+      {
+        "file": "materials/lectures/Week1_PolicyCycle.pdf",
+        "loc": "p.1",
+        "quote": "The policy cycle divides public policy making into a sequence of stages"
+      },
+      {
+        "file": "materials/lectures/Week1_PolicyCycle.pdf",
+        "loc": "p.2",
+        "quote": "A focusing event, such as a disaster or a crisis, can move an issue onto the agenda very quickly."
+      }
+    ]
+  },
+  {
+    "id": "n-after",
+    "title": "Implementation and evaluation",
+    "terms": [
+      "Top-down vs bottom-up implementation",
+      "Process vs outcome evaluation"
+    ],
+    "body": "**Top-down** studies start from the central decision and ask whether it was carried out as intended. **Bottom-up** studies start from street-level bureaucrats and the discretion they exercise.\n\n**Process evaluation** looks at how a policy was delivered; **outcome evaluation** measures what changed because of it. Findings can feed back into agenda setting, which is why the model is a cycle.",
+    "src": [
+      {
+        "file": "materials/lectures/Week2_Implementation.pptx",
+        "loc": "slide 2",
+        "quote": "Bottom-up approaches start from the street-level bureaucrats who deliver a policy and the discretion they exercise."
+      },
+      {
+        "file": "materials/lectures/Week2_Implementation.pptx",
+        "loc": "slide 3",
+        "quote": "Evaluation findings can feed back into agenda setting"
+      }
+    ]
+  },
+  {
+    "id": "n-mss",
+    "title": "The multiple streams framework",
+    "terms": [
+      "Multiple streams framework"
+    ],
+    "body": "Kingdon's framework has three largely independent streams: **problems**, **policies** and **politics**. When they come together a **policy window** opens, often briefly, and **policy entrepreneurs** try to couple their preferred solution to the problem.\n\nUnlike the tidy cycle, the framework stresses timing and chance.",
+    "src": [
+      {
+        "file": "materials/readings/Reading_MultipleStreams.md",
+        "loc": "all",
+        "quote": "A policy window opens when the three streams come together, often only for a short time."
+      }
+    ]
+  }
+]

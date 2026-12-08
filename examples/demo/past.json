@@ -1,0 +1,14 @@
+[
+  {
+    "id": "past-q1-02",
+    "paper": "past/Quiz1_transcribed.md",
+    "loc": "Q2",
+    "type": "mc",
+    "q": "Which stage of the policy cycle involves developing and comparing options for addressing a problem?",
+    "opts": ["Agenda setting", "Policy formulation", "Implementation", "Evaluation"],
+    "a": 1,
+    "my_answer": 0,
+    "correct": false,
+    "terms": ["Policy formulation"]
+  }
+]

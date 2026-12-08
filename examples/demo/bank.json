@@ -1,0 +1,696 @@
+[
+  {
+    "id": "cyc-01",
+    "type": "mc",
+    "terms": [
+      "Policy cycle"
+    ],
+    "themes": [
+      "How tidy is policy making?"
+    ],
+    "q": "Which statement about the policy cycle matches how the course presents the model?",
+    "opts": [
+      "It sets out the fixed order in which governments are required to act.",
+      "It starts with evaluation and works back towards agenda setting.",
+      "It covers agenda setting and formulation but leaves implementation out.",
+      "It simplifies reality: in practice its stages overlap, repeat or get skipped."
+    ],
+    "a": 3,
+    "hint": "Is the cycle a description of what must happen, or a tool for thinking about what happens?",
+    "exp": "The course calls the cycle a simplification: its stages help analysis, but in practice they overlap, repeat and are sometimes skipped. It is not a rule that governments must follow. It starts with agenda setting, not evaluation, and implementation is one of its five stages.",
+    "know": "The five stages are agenda setting, policy formulation, decision making, implementation and evaluation.",
+    "src": [
+      {
+        "file": "materials/lectures/Week1_PolicyCycle.pdf",
+        "loc": "p.1",
+        "quote": "The model is a simplification: in practice the stages overlap, repeat and are sometimes skipped altogether."
+      }
+    ],
+    "origin": "new",
+    "status": "verified",
+    "revisions": 1,
+    "blind": [
+      {
+        "round": 1,
+        "answer": 3,
+        "match": true,
+        "flags": [
+          "flawed"
+        ],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": "Every wrong option uses an absolute word (never, only, all) while the correct one is hedged (rarely) and is also the longest, which cues the answer; remove the absolutes from the distractors and balance their length."
+      },
+      {
+        "round": 2,
+        "answer": 3,
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "revise_reason": "flags: flawed; solver: Every wrong option uses an absolute word (never, only, all) while the correct one is hedged (rarely) and is also the longest, which cues the answer; remove the absolutes from the distractors and balance their length.; solver's evidence: materials/lectures/Week1_PolicyCycle.pdf p.1 \"The model is a simplification: in practice the stages overlap, repeat and are sometimes skipped altogether.\"",
+    "hash": "8a8df19fcddfb9f6",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "cyc-02",
+    "type": "dd",
+    "terms": [
+      "Policy cycle",
+      "Process vs outcome evaluation"
+    ],
+    "q": "Match each activity to the stage of the policy cycle it belongs to.",
+    "blanks": [
+      {
+        "label": "A ministry compares a tax with a subsidy for reducing car use.",
+        "opts": [
+          "Agenda setting",
+          "Policy formulation",
+          "Implementation",
+          "Evaluation"
+        ],
+        "a": 1
+      },
+      {
+        "label": "Local offices start processing applications under a new scheme.",
+        "opts": [
+          "Agenda setting",
+          "Policy formulation",
+          "Implementation",
+          "Evaluation"
+        ],
+        "a": 2
+      },
+      {
+        "label": "Researchers measure whether air quality improved after a new rule.",
+        "opts": [
+          "Agenda setting",
+          "Policy formulation",
+          "Implementation",
+          "Evaluation"
+        ],
+        "a": 3
+      }
+    ],
+    "hint": "Ask of each row: is someone choosing between options, delivering a decision, or judging results?",
+    "exp": "Comparing a tax with a subsidy is formulation, because options for addressing a problem are developed and compared. Processing applications is implementation, the delivery of a decision. Measuring what changed after a rule is evaluation, and more precisely an outcome evaluation.",
+    "know": "Evaluation findings can feed back into agenda setting, which is why the model is drawn as a cycle.",
+    "src": [
+      {
+        "file": "materials/lectures/Week1_PolicyCycle.pdf",
+        "loc": "p.3",
+        "quote": "Policy formulation is the stage in which options for addressing a problem are developed and compared."
+      },
+      {
+        "file": "materials/lectures/Week2_Implementation.pptx",
+        "loc": "slide 3",
+        "quote": "an outcome evaluation measures what changed as a result of it"
+      }
+    ],
+    "origin": "new",
+    "status": "verified",
+    "revisions": 0,
+    "blind": [
+      {
+        "round": 1,
+        "answer": [
+          1,
+          2,
+          3
+        ],
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "hash": "a97ddc9b4c5195d3",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "agd-01",
+    "type": "mc",
+    "terms": [
+      "Agenda setting"
+    ],
+    "q": "After a bridge collapses, a long-ignored infrastructure problem suddenly receives intense government attention. Which concept best describes the collapse?",
+    "opts": [
+      "A focusing event",
+      "A policy tool",
+      "An outcome evaluation",
+      "A street-level bureaucrat"
+    ],
+    "a": 0,
+    "hint": "The collapse is sudden and draws attention to a problem.",
+    "exp": "A focusing event, such as a disaster or a crisis, can move an issue onto the agenda very quickly. A policy tool is a means of addressing a problem, an outcome evaluation measures results, and a street-level bureaucrat delivers policy.",
+    "know": "Problems that lack a clear indicator or a sudden event tend to stay off the agenda.",
+    "src": [
+      {
+        "file": "materials/lectures/Week1_PolicyCycle.pdf",
+        "loc": "p.2",
+        "quote": "A focusing event, such as a disaster or a crisis, can move an issue onto the agenda very quickly."
+      }
+    ],
+    "origin": "new",
+    "status": "verified",
+    "revisions": 0,
+    "blind": [
+      {
+        "round": 1,
+        "answer": 0,
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "hash": "1e842309a5798c1b",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "agd-02",
+    "type": "tf",
+    "terms": [
+      "Agenda setting"
+    ],
+    "q": "True or false: a problem that affects many people can still stay off the government's agenda if it lacks a clear indicator or a sudden event that draws attention to it.",
+    "a": true,
+    "hint": "Agenda setting is about selection among many possible problems.",
+    "exp": "True. Agenda setting is the process by which only some problems, out of the many that could be addressed, receive serious attention. Problems without a clear indicator or a sudden event tend to stay off the agenda, however many people they affect.",
+    "know": "Attention is scarce, so getting onto the agenda is itself a political achievement.",
+    "src": [
+      {
+        "file": "materials/lectures/Week1_PolicyCycle.pdf",
+        "loc": "p.2",
+        "quote": "Problems that lack a clear indicator or a sudden event tend to stay off the agenda."
+      }
+    ],
+    "origin": "new",
+    "status": "verified",
+    "revisions": 1,
+    "blind": [
+      {
+        "round": 1,
+        "answer": false,
+        "match": true,
+        "flags": [
+          "flawed"
+        ],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": "The absolute 'every problem ... will' signals that the statement is false to a test-wise student; rephrase without the absolute, e.g. ask whether a problem affecting many people can still stay off the agenda if it lacks a clear indicator or focusing event."
+      },
+      {
+        "round": 2,
+        "answer": true,
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "revise_reason": "flags: flawed; solver: The absolute 'every problem ... will' signals that the statement is false to a test-wise student; rephrase without the absolute, e.g. ask whether a problem affecting many people can still stay off the agenda if it lacks a clear indicator or focusing event.; solver's evidence: materials/lectures/Week1_PolicyCycle.pdf p.2 \"Problems that lack a clear indicator or a sudden event tend to stay off the agenda.\"",
+    "hash": "918f8e3abd8ca32c",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "for-01",
+    "type": "ma",
+    "terms": [
+      "Policy formulation"
+    ],
+    "q": "Which of the following are policy tools a government could choose during policy formulation? Choose all that apply.",
+    "opts": [
+      "Regulation",
+      "Taxes and subsidies",
+      "A focusing event",
+      "Information campaigns",
+      "A policy window"
+    ],
+    "a": [
+      0,
+      1,
+      3
+    ],
+    "hint": "A tool is something the government itself can use to change behaviour.",
+    "exp": "Regulation, taxes and subsidies, and information campaigns are policy tools, as is direct public provision. A focusing event is something that happens and draws attention to a problem, and a policy window is an opportunity for change; neither is a tool the government applies.",
+    "know": "Choosing a tool involves trade-offs between effectiveness, cost and political acceptability.",
+    "src": [
+      {
+        "file": "materials/lectures/Week1_PolicyCycle.pdf",
+        "loc": "p.3",
+        "quote": "Common policy tools include regulation, taxes and subsidies, direct public provision and information campaigns."
+      }
+    ],
+    "origin": "new",
+    "status": "verified",
+    "revisions": 0,
+    "blind": [
+      {
+        "round": 1,
+        "answer": [
+          0,
+          1,
+          3
+        ],
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "hash": "72b54a94190cc809",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "for-02",
+    "type": "mc",
+    "terms": [
+      "Policy formulation"
+    ],
+    "q": "A city wants to cut traffic and is choosing between a congestion charge and free public transport. According to the course, what does choosing between such tools involve?",
+    "opts": [
+      "Waiting for a focusing event to show which of the tools will work",
+      "Leaving the choice to street-level bureaucrats during implementation",
+      "Weighing each tool's effectiveness against its cost and acceptability",
+      "Running an outcome evaluation before either tool has been introduced"
+    ],
+    "a": 2,
+    "hint": "Think about what differs between the two options apart from whether they cut traffic.",
+    "exp": "Choosing a policy tool is part of formulation and involves trade-offs between effectiveness, cost and political acceptability. A focusing event puts a problem on the agenda; it does not choose the tool. Street-level discretion belongs to implementation, after the decision. An outcome evaluation measures what changed after a policy, so it cannot come first.",
+    "know": "Policy formulation is where options are developed and compared.",
+    "src": [
+      {
+        "file": "materials/lectures/Week1_PolicyCycle.pdf",
+        "loc": "p.3",
+        "quote": "Choosing a tool involves trade-offs between effectiveness, cost and political acceptability."
+      }
+    ],
+    "origin": "new",
+    "status": "verified",
+    "revisions": 1,
+    "blind": [
+      {
+        "round": 1,
+        "answer": 2,
+        "match": true,
+        "flags": [
+          "flawed"
+        ],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": "The two wrong options that are about tools both use 'only', the correct option is the longest and copies the lecture verbatim, and the stem itself spells out effectiveness, cost and popularity; replace the absolutes with plausible distractors (e.g. other trade-off pairs) and paraphrase the key."
+      },
+      {
+        "round": 2,
+        "answer": 2,
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "revise_reason": "flags: flawed; solver: The two wrong options that are about tools both use 'only', the correct option is the longest and copies the lecture verbatim, and the stem itself spells out effectiveness, cost and popularity; replace the absolutes with plausible distractors (e.g. other trade-off pairs) and paraphrase the key.; solver's evidence: materials/lectures/Week1_PolicyCycle.pdf p.3 \"Choosing a tool involves trade-offs between effectiveness, cost and political acceptability.\"",
+    "hash": "a737bef0c241aebc",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "imp-01",
+    "type": "mc",
+    "terms": [
+      "Top-down vs bottom-up implementation"
+    ],
+    "q": "A researcher studies a housing policy by interviewing the caseworkers who decide, case by case, how to apply it. Which approach to implementation is this?",
+    "opts": [
+      "Top-down, because it judges the policy against central intentions",
+      "Bottom-up, because it starts from the people who deliver the policy and their discretion",
+      "Agenda setting, because it concerns attention",
+      "An outcome evaluation, because it measures results"
+    ],
+    "a": 1,
+    "hint": "Where does the researcher start: at the centre or at the front line?",
+    "exp": "Bottom-up approaches start from the street-level bureaucrats who deliver a policy and the discretion they exercise, which is exactly what interviewing caseworkers does. A top-down study would start from central policy makers' decision and ask whether it was carried out as intended.",
+    "know": "Caseworkers, teachers and police officers are classic street-level bureaucrats.",
+    "src": [
+      {
+        "file": "materials/lectures/Week2_Implementation.pptx",
+        "loc": "slide 2",
+        "quote": "Bottom-up approaches start from the street-level bureaucrats who deliver a policy and the discretion they exercise."
+      }
+    ],
+    "origin": "new",
+    "status": "verified",
+    "revisions": 0,
+    "blind": [
+      {
+        "round": 1,
+        "answer": 1,
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "hash": "ff6b3865aa6e9c33",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "imp-02",
+    "type": "tf",
+    "terms": [
+      "Top-down vs bottom-up implementation"
+    ],
+    "q": "True or false: a top-down approach to implementation asks how far a central decision was carried out as intended.",
+    "a": true,
+    "hint": "Think about where a top-down study begins.",
+    "exp": "True. Top-down approaches start from the decision of central policy makers and measure delivery against what was intended.",
+    "know": "The bottom-up approach instead starts from front-line staff and the discretion they exercise.",
+    "src": [
+      {
+        "file": "materials/lectures/Week2_Implementation.pptx",
+        "loc": "slide 2",
+        "quote": "Top-down approaches start from the decision of central policy makers and ask how far it was carried out as intended."
+      }
+    ],
+    "origin": "new",
+    "status": "verified",
+    "revisions": 0,
+    "blind": [
+      {
+        "round": 1,
+        "answer": true,
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "hash": "ab8858cdf2a43b89",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "eva-01",
+    "type": "mc",
+    "terms": [
+      "Process vs outcome evaluation"
+    ],
+    "q": "An evaluation of a school meals scheme checks whether meals reached the eligible pupils on time and how staff organised delivery. What kind of evaluation is it?",
+    "opts": [
+      "An outcome evaluation",
+      "Agenda setting",
+      "A process evaluation",
+      "Policy formulation"
+    ],
+    "a": 2,
+    "hint": "Is it asking how the scheme was delivered, or what changed because of it?",
+    "exp": "A process evaluation examines how a policy was delivered, which is what this study does. An outcome evaluation would measure what changed as a result, for example pupils' health or attendance.",
+    "know": "Evaluation asks whether a policy achieved its objectives.",
+    "src": [
+      {
+        "file": "materials/lectures/Week2_Implementation.pptx",
+        "loc": "slide 3",
+        "quote": "A process evaluation examines how a policy was delivered"
+      }
+    ],
+    "origin": "new",
+    "status": "verified",
+    "revisions": 0,
+    "blind": [
+      {
+        "round": 1,
+        "answer": 2,
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "hash": "a6606bc4b25f077f",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "mss-01",
+    "type": "ma",
+    "terms": [
+      "Multiple streams framework"
+    ],
+    "q": "Which are the three streams in Kingdon's multiple streams framework? Choose all that apply.",
+    "opts": [
+      "The problem stream",
+      "The policy stream",
+      "The politics stream",
+      "The implementation stream",
+      "The evaluation stream"
+    ],
+    "a": [
+      0,
+      1,
+      2
+    ],
+    "hint": "One stream is about conditions, one about proposals, one about public mood and elections.",
+    "exp": "The framework names the problem, policy and politics streams. Implementation and evaluation are stages of the policy cycle, a different model.",
+    "know": "The streams are described as largely independent of each other.",
+    "src": [
+      {
+        "file": "materials/readings/Reading_MultipleStreams.md",
+        "loc": "all",
+        "quote": "three largely independent streams in policy making: the problem stream, the policy stream and the politics stream"
+      }
+    ],
+    "origin": "new",
+    "status": "verified",
+    "revisions": 0,
+    "blind": [
+      {
+        "round": 1,
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "hash": "b29e6b4e772691fa",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "mss-02",
+    "type": "mc",
+    "terms": [
+      "Multiple streams framework"
+    ],
+    "q": "In the multiple streams framework, what does a policy entrepreneur do?",
+    "opts": [
+      "Measures what changed after a policy was put into effect",
+      "Delivers a policy and decides how to apply it case by case",
+      "Votes in the elections that form part of the politics stream",
+      "Links a preferred solution to a problem while a window is open"
+    ],
+    "a": 3,
+    "hint": "The framework's key verb for this actor is 'couple'.",
+    "exp": "Policy entrepreneurs invest time and resources to couple, or link, a preferred solution to a problem while a policy window is open. Measuring change is outcome evaluation, applying a policy case by case is what street-level bureaucrats do, and voters are part of the politics stream rather than entrepreneurs.",
+    "know": "A policy window opens when the three streams come together, often only for a short time.",
+    "src": [
+      {
+        "file": "materials/readings/Reading_MultipleStreams.md",
+        "loc": "all",
+        "quote": "Policy entrepreneurs are actors who invest time and resources to couple a preferred solution to a problem while the window is open."
+      }
+    ],
+    "origin": "new",
+    "status": "verified",
+    "revisions": 1,
+    "blind": [
+      {
+        "round": 1,
+        "answer": 3,
+        "match": true,
+        "flags": [
+          "flawed"
+        ],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": "The correct option is much longer than the others and copies the reading almost word for word, so it can be picked without knowing the concept; shorten it or make the distractors equally detailed."
+      },
+      {
+        "round": 2,
+        "answer": 3,
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "revise_reason": "flags: flawed; solver: The correct option is much longer than the others and copies the reading almost word for word, so it can be picked without knowing the concept; shorten it or make the distractors equally detailed.; solver's evidence: materials/readings/Reading_MultipleStreams.md all \"Policy entrepreneurs are actors who invest time and resources to couple a preferred solution to a problem while the window is open.\"",
+    "hash": "d649145981b43e34",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "thm-01",
+    "type": "tf",
+    "terms": [
+      "Multiple streams framework",
+      "Policy cycle"
+    ],
+    "themes": [
+      "How tidy is policy making?"
+    ],
+    "q": "True or false: compared with the policy cycle, the multiple streams framework puts more weight on timing and chance.",
+    "a": true,
+    "hint": "Which model talks about windows that open only briefly?",
+    "exp": "True. The multiple streams framework stresses timing and chance more than the orderly sequence of the policy cycle.",
+    "know": "Both models are simplifications; they answer different questions about how policy is made.",
+    "src": [
+      {
+        "file": "materials/readings/Reading_MultipleStreams.md",
+        "loc": "all",
+        "quote": "The framework stresses timing and chance more than the orderly sequence of the policy cycle."
+      }
+    ],
+    "origin": "new",
+    "status": "verified",
+    "revisions": 0,
+    "blind": [
+      {
+        "round": 1,
+        "answer": true,
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "hash": "95d483c45bb3be30",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "past-q1-02",
+    "type": "mc",
+    "terms": [
+      "Policy formulation"
+    ],
+    "origin": "past",
+    "of": "past-q1-02",
+    "past": {
+      "paper": "past/Quiz1_transcribed.md",
+      "loc": "Q2"
+    },
+    "q": "Which stage of the policy cycle involves developing and comparing options for addressing a problem?",
+    "opts": [
+      "Agenda setting",
+      "Policy formulation",
+      "Implementation",
+      "Evaluation"
+    ],
+    "a": 1,
+    "exp": "Policy formulation is the stage in which options for addressing a problem are developed and compared. Agenda setting comes before it: it decides which problems get attention at all.",
+    "know": "You answered Agenda setting on the quiz. The difference: agenda setting picks the problem; formulation designs the response.",
+    "src": [
+      {
+        "file": "materials/lectures/Week1_PolicyCycle.pdf",
+        "loc": "p.3",
+        "quote": "Policy formulation is the stage in which options for addressing a problem are developed and compared."
+      }
+    ],
+    "status": "checked",
+    "revisions": 0
+  },
+  {
+    "id": "var-q1-02a",
+    "type": "mc",
+    "terms": [
+      "Policy formulation",
+      "Agenda setting"
+    ],
+    "origin": "variant",
+    "of": "past-q1-02",
+    "q": "A government already accepts that youth unemployment needs action. Officials are now drafting three possible schemes and comparing their costs. Which stage has the process reached?",
+    "opts": [
+      "Agenda setting",
+      "Policy formulation",
+      "Implementation",
+      "Evaluation"
+    ],
+    "a": 1,
+    "hint": "The problem is already on the agenda. What are officials doing with it?",
+    "exp": "The problem is already on the agenda, so agenda setting is over. Drafting and comparing schemes is policy formulation. Implementation would begin once a scheme is chosen and delivered, and evaluation would judge its results.",
+    "know": "The trap is the same as in the quiz: attention to a problem (agenda) is not the same as designing a response (formulation).",
+    "src": [
+      {
+        "file": "materials/lectures/Week1_PolicyCycle.pdf",
+        "loc": "p.3",
+        "quote": "Policy formulation is the stage in which options for addressing a problem are developed and compared."
+      }
+    ],
+    "status": "verified",
+    "revisions": 0,
+    "blind": [
+      {
+        "round": 1,
+        "answer": 1,
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "hash": "4c399f21979b6d0e",
+    "verified_on": "2026-12-03"
+  },
+  {
+    "id": "var-q1-02b",
+    "type": "tf",
+    "terms": [
+      "Agenda setting",
+      "Policy formulation"
+    ],
+    "origin": "variant",
+    "of": "past-q1-02",
+    "q": "True or false: deciding which problems receive serious attention from government is part of policy formulation.",
+    "a": false,
+    "hint": "Which stage is about attention, and which about options?",
+    "exp": "False. Deciding which problems receive serious attention is agenda setting. Formulation comes after: it develops and compares options for a problem already on the agenda.",
+    "know": "Keep the order clear: agenda setting, then formulation, then decision making.",
+    "src": [
+      {
+        "file": "materials/lectures/Week1_PolicyCycle.pdf",
+        "loc": "p.2",
+        "quote": "come to receive serious attention from government"
+      }
+    ],
+    "status": "verified",
+    "revisions": 0,
+    "blind": [
+      {
+        "round": 1,
+        "answer": false,
+        "match": true,
+        "flags": [],
+        "confidence": "high",
+        "evidence_checked": true,
+        "note": ""
+      }
+    ],
+    "hash": "d78c853fba6a206d",
+    "verified_on": "2026-12-03"
+  }
+]

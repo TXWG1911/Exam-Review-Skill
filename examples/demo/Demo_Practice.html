@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POL 101 (demo) Unit test · Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,450;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F3F5; --surface:#FFFFFF; --surface-2:#F7F8FA; --ink:#121820; --ink-2:#36404C; --muted:#68727E;
+  --line:#DDE1E6; --line-2:#C7CDD5;
+  --accent:#0F5E63; --accent-2:#0A4A4E; --accent-tint:#E2EEEE; --on-accent:#FFFFFF;
+  --ok:#2F7A4F; --ok-tint:#E5F2EA; --bad:#B4382F; --bad-tint:#F9E7E5; --warn:#A86E14; --warn-tint:#FBF1DE;
+  --none:#B9C0C8;
+  --shadow:0 1px 2px rgba(18,24,32,.05),0 6px 20px rgba(18,24,32,.05);
+  --feat-a:#0F5E63; --feat-b:#0A4448; --feat-ink:#FFFFFF;
+  --radius:12px;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1318; --surface:#151B22; --surface-2:#1A2129; --ink:#E5E9EE; --ink-2:#C3CAD2; --muted:#8C96A1;
+    --line:#28303A; --line-2:#36404C;
+    --accent:#62B5B5; --accent-2:#86CACA; --accent-tint:#15302F; --on-accent:#0B1A1A;
+    --ok:#62C08B; --ok-tint:#14281D; --bad:#E8776C; --bad-tint:#311A18; --warn:#E2AA4D; --warn-tint:#2E2513;
+    --none:#4A5562; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+    --feat-a:#1B4A4C; --feat-b:#133638; --feat-ink:#E8F3F3;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1318; --surface:#151B22; --surface-2:#1A2129; --ink:#E5E9EE; --ink-2:#C3CAD2; --muted:#8C96A1;
+  --line:#28303A; --line-2:#36404C;
+  --accent:#62B5B5; --accent-2:#86CACA; --accent-tint:#15302F; --on-accent:#0B1A1A;
+  --ok:#62C08B; --ok-tint:#14281D; --bad:#E8776C; --bad-tint:#311A18; --warn:#E2AA4D; --warn-tint:#2E2513;
+  --none:#4A5562; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+    --feat-a:#1B4A4C; --feat-b:#133638; --feat-ink:#E8F3F3;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:30;height:58px;display:flex;align-items:center;gap:14px;padding:0 20px;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;min-width:0}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:17px;flex:none}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-txt b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-txt span{font-size:12px;color:var(--muted);white-space:nowrap}
+.top-stats{margin-left:auto;display:flex;align-items:center;gap:18px;font-size:13px;color:var(--muted)}
+.top-stats b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.icon-btn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
+.icon-btn:hover{border-color:var(--line-2)}
+.icon-btn svg{width:18px;height:18px}
+#menuBtn{display:none}
+
+/* ---------- Layout ---------- */
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.sidebar{position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto;border-right:1px solid var(--line);background:var(--surface);padding:16px 14px 40px}
+.main{padding:28px 32px 80px;min-width:0}
+.wrap{max-width:860px;margin:0 auto}
+
+.side-home{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border-radius:9px;border:0;background:none;font-weight:600;font-size:14px;text-align:left}
+.side-home:hover,.side-home.active{background:var(--accent-tint);color:var(--accent-2)}
+.side-search{width:100%;margin:10px 0 6px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);font-size:14px}
+.side-h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 10px 6px}
+.side-list{list-style:none;margin:0;padding:0}
+.side-item{display:flex;align-items:center;gap:9px;width:100%;padding:6px 10px;border:0;background:none;border-radius:8px;text-align:left;font-size:13.5px;line-height:1.3;color:var(--ink-2)}
+.side-item:hover{background:var(--surface-2);color:var(--ink)}
+.side-item.active{background:var(--accent-tint);color:var(--accent-2);font-weight:600}
+.side-item .n{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--none)}
+.dot.st-weak{background:var(--bad)} .dot.st-mid{background:var(--warn)} .dot.st-good{background:var(--ok)}
+.dot.st-none{background:transparent;border:1.5px solid var(--none)}
+.scrim{display:none}
+
+/* ---------- Generic ---------- */
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);font-weight:600;font-size:14px;line-height:1.2;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.small{padding:6px 11px;font-size:13px;border-radius:8px}
+.kbd{display:inline-block;min-width:20px;padding:0 5px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;font-size:11.5px;text-align:center;font-family:var(--sans);color:var(--muted);line-height:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font-size:12.5px;font-weight:600;color:var(--ink-2)}
+button.chip:hover{border-color:var(--accent);color:var(--accent-2)}
+.chip.theme{background:var(--accent-tint);border-color:transparent;color:var(--accent-2)}
+
+/* ---------- Home ---------- */
+.hero{padding:6px 0 26px}
+.hero h1{font-family:var(--serif);font-size:44px;line-height:1.08;font-weight:500;letter-spacing:-.02em;margin:10px 0 12px}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero p.lede{font-family:var(--serif);font-size:calc(var(--read,16px)*1.1875);line-height:1.5;color:var(--ink-2);max-width:680px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 8px}
+.stat{padding:14px 16px}
+.stat .k{font-size:12px;color:var(--muted);font-weight:600}
+.stat .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:2px}
+.stat .v small{font-size:14px;color:var(--muted);font-weight:600}
+.stat .bar{height:4px;border-radius:4px;background:var(--surface-2);margin-top:8px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:38px 0 14px}
+.sec-h h2{font-family:var(--serif);font-size:27px;font-weight:500}
+.sec-h p{margin:0;color:var(--muted);font-size:13.5px}
+
+.starts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.start{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;text-align:left;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+button.start:hover{border-color:var(--accent);transform:translateY(-1px)}
+.start .ic{width:34px;height:34px;border-radius:9px;background:var(--accent-tint);color:var(--accent-2);display:grid;place-items:center;margin-bottom:4px}
+.start .ic svg{width:18px;height:18px}
+.start b{font-size:calc(var(--read,16px)*0.9375)}
+.start span{font-size:calc(var(--read,16px)*0.8125);color:var(--muted);line-height:1.45}
+.start.featured{grid-column:span 3;flex-direction:row;align-items:center;gap:16px;background:linear-gradient(120deg,var(--feat-a) 0%,var(--feat-b) 100%);border-color:transparent;color:var(--feat-ink)}
+.start.featured span{color:color-mix(in srgb,var(--feat-ink) 80%,transparent)}
+.start.featured .ic{background:color-mix(in srgb,var(--feat-ink) 18%,transparent);color:var(--feat-ink);margin:0}
+.start.featured .go{margin-left:auto;font-weight:700;font-size:14px;white-space:nowrap}
+.exam-cfg{grid-column:span 1;cursor:default}
+.exam-cfg .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:5px 11px;font-size:13px;font-weight:600}
+.seg button+button{border-left:1px solid var(--line-2)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2)}
+.check input{accent-color:var(--accent);width:15px;height:15px}
+
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.group{margin-bottom:22px}
+.group h3{font-size:13px;font-weight:700;color:var(--ink-2);margin:0 0 9px;display:flex;gap:8px;align-items:baseline}
+.group h3 small{font-weight:600;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.tile{position:relative;display:flex;flex-direction:column;gap:7px;padding:11px 12px 12px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--surface);min-height:84px;transition:border-color .15s,box-shadow .15s}
+.tile:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.tile .t{font-size:13.5px;font-weight:600;line-height:1.3;padding-right:14px}
+.tile .m{margin-top:auto;display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tile .pbar{height:4px;border-radius:4px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.tile .pbar i{display:block;height:100%;background:var(--none)}
+.tile.st-weak .pbar i{background:var(--bad)} .tile.st-mid .pbar i{background:var(--warn)} .tile.st-good .pbar i{background:var(--ok)}
+.tile .dot{position:absolute;top:13px;right:11px}
+.themes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.themes .tile{min-height:0;flex-direction:row;align-items:center;gap:12px}
+.themes .tile .t{padding:0}
+.themes .tile .m{margin:0 0 0 auto;gap:10px}
+.themes .tile .dot{position:static}
+
+.about{margin-top:40px;padding:20px 22px;font-size:calc(var(--read,16px)*0.875);color:var(--ink-2)}
+.about h2{font-family:var(--serif);font-size:21px;font-weight:500;margin-bottom:8px;color:var(--ink)}
+.about p{margin:8px 0}
+.about ul{margin:6px 0;padding-left:20px}
+.about li{margin:3px 0}
+.foot-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* ---------- Quiz ---------- */
+.qhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.qhead h1{font-family:var(--serif);font-size:30px;font-weight:500;line-height:1.15;margin-top:4px}
+.qhead .sub{font-size:13.5px;color:var(--muted);margin-top:4px}
+.qhead-r{display:flex;align-items:center;gap:8px;flex:none}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;padding:7px 12px;border-radius:9px;background:var(--surface);border:1px solid var(--line)}
+.timer.low{color:var(--bad);border-color:var(--bad)}
+.progress{height:6px;border-radius:6px;background:var(--surface);border:1px solid var(--line);overflow:hidden;margin-bottom:12px}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.qmap{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px}
+.qmap button{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:600;color:var(--muted);position:relative;font-variant-numeric:tabular-nums;padding:0}
+.qmap button.ans{background:var(--surface-2);color:var(--ink);border-color:var(--line-2)}
+.qmap button.ok{background:var(--ok-tint);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.qmap button.bad{background:var(--bad-tint);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.qmap button.cur{outline:2px solid var(--accent);outline-offset:1px;color:var(--ink)}
+.qmap button.flag::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--warn);border:2px solid var(--bg)}
+
+.qcard{padding:26px 28px 24px}
+.qmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.qnum{font-size:13px;font-weight:700;color:var(--ink-2)}
+.qtype{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2);background:var(--accent-tint);padding:3px 8px;border-radius:6px}
+.flagbtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.flagbtn svg{width:14px;height:14px}
+.flagbtn[aria-pressed="true"]{color:var(--warn);border-color:var(--warn);background:var(--warn-tint)}
+.stem{font-family:var(--serif);font-size:calc(var(--read,16px)*1.3125);line-height:1.48;margin:0 0 18px;white-space:pre-line;font-weight:450}
+.instr{font-size:calc(var(--read,16px)*0.8125);color:var(--muted);margin:-8px 0 14px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;align-items:flex-start;gap:13px;width:100%;padding:12px 14px;text-align:left;border:1.5px solid var(--line);border-radius:11px;background:var(--surface);transition:border-color .12s,background .12s;font-size:var(--read,16px);line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--line-2);background:var(--surface-2)}
+.opt:disabled{cursor:default}
+.opt-key{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:-1px}
+.opts.ma .opt-key{border-radius:7px}
+.opt-text{flex:1;padding-top:1px}
+.opt-mark{flex:none;font-size:12px;font-weight:700;padding-top:3px;white-space:nowrap}
+.opt.sel{border-color:var(--accent);background:var(--accent-tint)}
+.opt.sel .opt-key{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.opt.is-correct{border-color:var(--ok);background:var(--ok-tint)}
+.opt.is-correct .opt-key{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.is-correct .opt-mark{color:var(--ok)}
+.opt.is-wrong{border-color:var(--bad);background:var(--bad-tint)}
+.opt.is-wrong .opt-key{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.is-wrong .opt-mark{color:var(--bad)}
+.opt.is-missed{border-color:var(--ok);border-style:dashed}
+.opt.is-missed .opt-key{border-color:var(--ok);color:var(--ok)}
+.opt.is-missed .opt-mark{color:var(--ok)}
+.opt.dim{opacity:.6}
+
+.dd{display:flex;flex-direction:column;gap:9px}
+.dd-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:12px;align-items:center;padding:11px 14px;border:1.5px solid var(--line);border-radius:11px;background:var(--surface)}
+.dd-row label{font-size:calc(var(--read,16px)*0.9375);line-height:1.4}
+.dd-row select{width:100%;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);font-size:calc(var(--read,16px)*0.875)}
+.dd-row.ok{border-color:var(--ok);background:var(--ok-tint)}
+.dd-row.bad{border-color:var(--bad);background:var(--bad-tint)}
+.dd-fix{grid-column:1 / -1;font-size:calc(var(--read,16px)*0.8125);font-weight:600;color:var(--ok)}
+
+.qnav{display:flex;align-items:center;gap:8px;margin-top:20px}
+.qnav .spacer{flex:1}
+.kbd-hint{font-size:12px;color:var(--muted);margin-top:14px;display:flex;flex-wrap:wrap;gap:12px}
+.kbd-hint span{display:inline-flex;gap:5px;align-items:center}
+
+/* feedback */
+.fb{margin-top:22px;border-top:1px solid var(--line);padding-top:20px;animation:fbIn .25s ease}
+@keyframes fbIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.verdict{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;border-radius:10px;font-size:calc(var(--read,16px)*0.9062);line-height:1.45}
+.verdict .vi{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.verdict.ok{background:var(--ok-tint)} .verdict.ok .vi{background:var(--ok)} .verdict.ok strong{color:var(--ok)}
+.verdict.bad{background:var(--bad-tint)} .verdict.bad .vi{background:var(--bad)} .verdict.bad strong{color:var(--bad)}
+.verdict.na{background:var(--warn-tint)} .verdict.na .vi{background:var(--warn)} .verdict.na strong{color:var(--warn)}
+.fb-block{margin-top:18px}
+.fb-block h3{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.fb-block h3 svg{width:15px;height:15px}
+.fb-block p{margin:0;font-family:var(--serif);font-size:calc(var(--read,16px)*1.0625);line-height:1.62;color:var(--ink)}
+.fb-block.know{background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px}
+.fb-block.know h3{color:var(--accent-2)}
+.fb-foot{margin-top:16px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--muted)}
+.fb-foot .src b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-right:6px;color:var(--ink-2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips > b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-right:2px;color:var(--ink-2)}
+
+/* ---------- Results ---------- */
+.res-hero{display:flex;gap:26px;align-items:center;padding:24px 26px}
+.ring{flex:none;width:132px;height:132px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .lbl b{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ring .lbl span{font-size:12px;color:var(--muted)}
+.res-hero h1{font-family:var(--serif);font-size:30px;font-weight:500;line-height:1.15;margin:4px 0 6px}
+.res-hero p{margin:0;color:var(--ink-2)}
+.res-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rtable{width:100%;border-collapse:collapse;font-size:14px}
+.rtable th{text-align:left;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 14px;border-bottom:1px solid var(--line)}
+.rtable td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rtable tr:last-child td{border-bottom:0}
+.rtable .bar{width:120px;height:6px;border-radius:6px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.rtable .bar i{display:block;height:100%}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.qlist{list-style:none;margin:0;padding:0}
+.qlist li+li{border-top:1px solid var(--line)}
+.qlist button{display:flex;gap:12px;align-items:flex-start;width:100%;padding:12px 16px;border:0;background:none;text-align:left}
+.qlist button:hover{background:var(--surface-2)}
+.qlist .st{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;margin-top:1px}
+.qlist .st.ok{background:var(--ok)} .qlist .st.bad{background:var(--bad)} .qlist .st.na{background:var(--none)}
+.qlist .qt{font-family:var(--serif);font-size:calc(var(--read,16px)*0.9688);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qlist .qn{flex:none;font-size:12px;color:var(--muted);font-weight:700;width:30px;padding-top:2px;font-variant-numeric:tabular-nums}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,14,18,.45)}
+.modal.open{display:flex}
+.modal .box{max-width:420px;width:100%;padding:22px}
+.modal h2{font-family:var(--serif);font-size:22px;font-weight:500;margin-bottom:6px}
+.modal p{margin:0 0 16px;color:var(--ink-2)}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+
+.empty{padding:30px;text-align:center;color:var(--muted)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1020px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:grid}
+  .sidebar{position:fixed;left:0;top:58px;bottom:0;height:auto;width:300px;max-width:86vw;z-index:40;transform:translateX(-102%);transition:transform .22s ease;box-shadow:var(--shadow)}
+  body.nav-open .sidebar{transform:none}
+  body.nav-open .scrim{display:block;position:fixed;inset:58px 0 0 0;background:rgba(10,14,18,.35);z-index:35}
+}
+@media (max-width:760px){
+  .top-stats .ts-hide{display:none}
+  .main{padding:20px 16px 70px}
+  .hero h1{font-size:34px}
+  .hero p.lede{font-size:calc(var(--read,16px)*1.0625)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .starts{grid-template-columns:1fr}
+  .start.featured,.exam-cfg{grid-column:auto}
+  .start.featured{flex-wrap:wrap}
+  .start.featured .go{margin-left:0}
+  .themes{grid-template-columns:1fr}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .tile{min-height:0;padding:9px 10px 10px;gap:6px}
+  .tile .t{font-size:13px}
+  .tile .m{font-size:11px;flex-direction:column;gap:1px}
+  .opt{flex-wrap:wrap}
+  .opt-text{flex:1 1 0;min-width:0}
+  .opt-mark{order:3;flex-basis:100%;padding:0 0 0 39px}
+  .sec-h{flex-direction:column;align-items:flex-start;gap:4px}
+  .qhead{flex-direction:column;align-items:stretch}
+  .qhead h1{font-size:25px}
+  .qcard{padding:18px 16px}
+  .stem{font-size:calc(var(--read,16px)*1.1875)}
+  .opt{font-size:var(--read,16px);padding:11px 12px}
+  .dd-row{grid-template-columns:minmax(0,1fr)}
+  .res-hero{flex-direction:column;align-items:flex-start;padding:20px}
+  .rtable .bar{width:60px}
+  .rtable th:nth-child(2),.rtable td:nth-child(2){display:none}
+  .kbd-hint{display:none}
+  .qnav .btn{padding:10px 12px}
+}
+@media (max-width:420px){
+  .brand-txt span{display:none}
+  .top-stats{gap:10px}
+}
+@media print{
+  .topbar,.sidebar,.qnav,.kbd-hint,.qmap{display:none}
+  .layout{display:block}
+}
+
+.num-row{display:flex; flex-direction:column; gap:8px; padding:14px; border:1.5px solid var(--line); border-radius:11px; background:var(--surface)}
+.num-row label{font-size:13px; font-weight:600; color:var(--ink-2)}
+.num-row input{max-width:220px; width:100%; padding:10px 12px; border:1px solid var(--line-2); border-radius:8px; background:var(--surface-2); font-size:calc(var(--read,16px)*1.0625); font-variant-numeric:tabular-nums}
+.num-row.ok{border-color:var(--ok); background:var(--ok-tint)}
+.num-row.bad{border-color:var(--bad); background:var(--bad-tint)}
+
+
+/* ---------- exam-practice additions ---------- */
+.banner{background:var(--warn-tint);color:var(--ink);border-bottom:1px solid var(--line);padding:8px 20px;font-size:13px;text-align:center}
+.top-stats .cd{color:var(--accent-2);font-weight:700}
+.conf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;font-size:13.5px;color:var(--ink-2)}
+.conf .seg button{padding:6px 13px}
+.hintbox{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--warn-tint);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);font-size:calc(var(--read,16px)*0.9375);line-height:1.5;display:flex;gap:10px}
+.hintbox svg{width:16px;height:16px;flex:none;color:var(--warn);margin-top:3px}
+.callout{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:calc(var(--read,16px)*0.875);line-height:1.5;border-left:3px solid var(--line-2);background:var(--surface-2)}
+.callout.bad{background:var(--bad-tint);border-color:var(--bad)}
+.callout.warn{background:var(--warn-tint);border-color:var(--warn)}
+.srcs{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.srcs .f{font-weight:600;color:var(--ink-2)}
+.srcs q{display:block;font-family:var(--serif);font-style:italic;font-size:calc(var(--read,16px)*0.9375);color:var(--ink-2);margin-top:2px}
+.cal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cal .stat .v small{font-weight:600}
+.cal-note{font-size:calc(var(--read,16px)*0.8438);color:var(--muted);margin:10px 2px 0}
+.settings{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px}
+.note-view h1{font-family:var(--serif);font-size:34px;font-weight:500;line-height:1.15;margin:6px 0 14px}
+.note-body{font-family:var(--serif);font-size:calc(var(--read,16px)*1.125);line-height:1.65}
+.note-body h3{font-family:var(--sans);font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-2);margin:24px 0 6px}
+.note-body p{margin:0 0 14px}
+.note-body ul{margin:0 0 14px;padding-left:22px}
+.note-body li{margin:4px 0}
+.note-card{padding:26px 30px}
+.note-foot{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--muted)}
+.note-foot b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.note-nav{display:flex;gap:8px;margin-top:18px}
+.note-nav .spacer{flex:1}
+details.srcs-all summary{cursor:pointer;font-weight:600;color:var(--ink-2)}
+details.srcs-all ul{margin:6px 0;padding-left:20px;font-size:13px}
+@media (max-width:760px){ .cal{grid-template-columns:1fr} .note-card{padding:18px 16px} .note-view h1{font-size:27px} .note-body{font-size:calc(var(--read,16px)*1.0625)} }
+
+.top-stats span{white-space:nowrap}
+.qnav .btn{white-space:nowrap}
+@media (max-width:760px){ .qnav{flex-wrap:wrap;row-gap:8px} .qnav .spacer{display:none} .qnav [data-act="check"],.qnav [data-act="next"],.qnav [data-act="finish"],.qnav [data-act="submit"]{margin-left:auto} .brand-txt b{max-width:46vw} }
+@media (max-width:520px){ .ts-hide-sm{display:none} }
+@media (max-width:420px){ .qnav .ts-hide{display:none} }
+
+/* text size control */
+.icon-btn .aa{font-weight:700;font-size:15px;letter-spacing:-.02em;line-height:1}
+.icon-btn .aa small{font-size:11px;font-weight:700}
+.textpop{position:fixed;top:64px;right:16px;z-index:50;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
+.textpop[hidden]{display:none}
+.textpop .seg button{min-width:52px;font-size:13px;padding:6px 10px;font-variant-numeric:tabular-nums}
+.textpop .seg button:disabled{opacity:.4;cursor:default}
+
+/* long words, URLs and formulas wrap instead of pushing the page sideways */
+.stem,.opt-text,.instr,.dd-row label,.dd-fix,.verdict,.fb-block p,.hintbox,.callout,.srcs q,.srcs .f,.note-body,.note-view h1,.qlist .qt,.start span,.hero p.lede,.chip{overflow-wrap:anywhere}
+.dd-row select{max-width:100%}
+.opt-text{min-width:0}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="Show term index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button class="brand" id="brandBtn" aria-label="Overview"><span class="brand-mark" id="brandMark">E</span><span class="brand-txt"><b id="brandTitle">Exam practice</b><span id="brandSub"></span></span></button>
+  <div class="top-stats" id="topStats"></div>
+  <button class="icon-btn" id="textBtn" aria-label="Font size" title="Font size (+ / -)" aria-expanded="false" aria-controls="textPop"><span class="aa">A<small>A</small></span></button>
+  <button class="icon-btn" id="notesBtn" aria-label="Review notes" title="Review notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></button>
+  <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Terms and themes"></aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <section id="view-home"></section>
+    <section id="view-quiz" hidden></section>
+    <section id="view-results" hidden></section>
+    <section id="view-notes" hidden></section>
+  </main>
+</div>
+<div class="textpop" id="textPop" role="group" aria-label="Font size" hidden><span>Font size</span><div class="seg"><button id="fsDown" aria-label="Smaller font">A−</button><button id="fsVal" aria-label="Reset font size" title="Reset to 16 px">16 px</button><button id="fsUp" aria-label="Larger font">A+</button></div></div>
+<div class="modal" id="modal"></div>
+<script>
+window.EXAM = {"meta":{"course":"POL 101 (demo)","exam":"Unit test","exam_date":"2026-12-15","built":"2026-12-04","preview":false,"lang":"en-GB","lecture_only":false,"sources":["materials/lectures/Week1_PolicyCycle.pdf","materials/lectures/Week2_Implementation.pptx","materials/readings/Reading_MultipleStreams.md"],"about":"A demonstration built from three short, invented teaching texts about the policy cycle."},"mock":{"questions":10,"minutes":15,"mix":{"mc":50,"ma":15,"tf":20,"dd":15}},"groups":[{"name":"Stages of the policy cycle","terms":["Policy cycle","Agenda setting","Policy formulation"]},{"name":"After the decision","terms":["Top-down vs bottom-up implementation","Process vs outcome evaluation"]},{"name":"Theories of the policy process","terms":["Multiple streams framework"]}],"themes":["How tidy is policy making?"],"questions":[{"id":"cyc-01","type":"mc","q":"Which statement about the policy cycle matches how the course presents the model?","opts":["It sets out the fixed order in which governments are required to act.","It starts with evaluation and works back towards agenda setting.","It covers agenda setting and formulation but leaves implementation out.","It simplifies reality: in practice its stages overlap, repeat or get skipped."],"a":3,"hint":"Is the cycle a description of what must happen, or a tool for thinking about what happens?","exp":"The course calls the cycle a simplification: its stages help analysis, but in practice they overlap, repeat and are sometimes skipped. It is not a rule that governments must follow. It starts with agenda setting, not evaluation, and implementation is one of its five stages.","know":"The five stages are agenda setting, policy formulation, decision making, implementation and evaluation.","terms":["Policy cycle"],"themes":["How tidy is policy making?"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.1","quote":"The model is a simplification: in practice the stages overlap, repeat and are sometimes skipped altogether."}],"origin":"new"},{"id":"cyc-02","type":"dd","q":"Match each activity to the stage of the policy cycle it belongs to.","blanks":[{"label":"A ministry compares a tax with a subsidy for reducing car use.","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":1},{"label":"Local offices start processing applications under a new scheme.","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":2},{"label":"Researchers measure whether air quality improved after a new rule.","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":3}],"hint":"Ask of each row: is someone choosing between options, delivering a decision, or judging results?","exp":"Comparing a tax with a subsidy is formulation, because options for addressing a problem are developed and compared. Processing applications is implementation, the delivery of a decision. Measuring what changed after a rule is evaluation, and more precisely an outcome evaluation.","know":"Evaluation findings can feed back into agenda setting, which is why the model is drawn as a cycle.","terms":["Policy cycle","Process vs outcome evaluation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Policy formulation is the stage in which options for addressing a problem are developed and compared."},{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 3","quote":"an outcome evaluation measures what changed as a result of it"}],"origin":"new"},{"id":"agd-01","type":"mc","q":"After a bridge collapses, a long-ignored infrastructure problem suddenly receives intense government attention. Which concept best describes the collapse?","opts":["A focusing event","A policy tool","An outcome evaluation","A street-level bureaucrat"],"a":0,"hint":"The collapse is sudden and draws attention to a problem.","exp":"A focusing event, such as a disaster or a crisis, can move an issue onto the agenda very quickly. A policy tool is a means of addressing a problem, an outcome evaluation measures results, and a street-level bureaucrat delivers policy.","know":"Problems that lack a clear indicator or a sudden event tend to stay off the agenda.","terms":["Agenda setting"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.2","quote":"A focusing event, such as a disaster or a crisis, can move an issue onto the agenda very quickly."}],"origin":"new"},{"id":"agd-02","type":"tf","q":"True or false: a problem that affects many people can still stay off the government's agenda if it lacks a clear indicator or a sudden event that draws attention to it.","a":true,"hint":"Agenda setting is about selection among many possible problems.","exp":"True. Agenda setting is the process by which only some problems, out of the many that could be addressed, receive serious attention. Problems without a clear indicator or a sudden event tend to stay off the agenda, however many people they affect.","know":"Attention is scarce, so getting onto the agenda is itself a political achievement.","terms":["Agenda setting"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.2","quote":"Problems that lack a clear indicator or a sudden event tend to stay off the agenda."}],"origin":"new"},{"id":"for-01","type":"ma","q":"Which of the following are policy tools a government could choose during policy formulation? Choose all that apply.","opts":["Regulation","Taxes and subsidies","A focusing event","Information campaigns","A policy window"],"a":[0,1,3],"hint":"A tool is something the government itself can use to change behaviour.","exp":"Regulation, taxes and subsidies, and information campaigns are policy tools, as is direct public provision. A focusing event is something that happens and draws attention to a problem, and a policy window is an opportunity for change; neither is a tool the government applies.","know":"Choosing a tool involves trade-offs between effectiveness, cost and political acceptability.","terms":["Policy formulation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Common policy tools include regulation, taxes and subsidies, direct public provision and information campaigns."}],"origin":"new"},{"id":"for-02","type":"mc","q":"A city wants to cut traffic and is choosing between a congestion charge and free public transport. According to the course, what does choosing between such tools involve?","opts":["Waiting for a focusing event to show which of the tools will work","Leaving the choice to street-level bureaucrats during implementation","Weighing each tool's effectiveness against its cost and acceptability","Running an outcome evaluation before either tool has been introduced"],"a":2,"hint":"Think about what differs between the two options apart from whether they cut traffic.","exp":"Choosing a policy tool is part of formulation and involves trade-offs between effectiveness, cost and political acceptability. A focusing event puts a problem on the agenda; it does not choose the tool. Street-level discretion belongs to implementation, after the decision. An outcome evaluation measures what changed after a policy, so it cannot come first.","know":"Policy formulation is where options are developed and compared.","terms":["Policy formulation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Choosing a tool involves trade-offs between effectiveness, cost and political acceptability."}],"origin":"new"},{"id":"imp-01","type":"mc","q":"A researcher studies a housing policy by interviewing the caseworkers who decide, case by case, how to apply it. Which approach to implementation is this?","opts":["Top-down, because it judges the policy against central intentions","Bottom-up, because it starts from the people who deliver the policy and their discretion","Agenda setting, because it concerns attention","An outcome evaluation, because it measures results"],"a":1,"hint":"Where does the researcher start: at the centre or at the front line?","exp":"Bottom-up approaches start from the street-level bureaucrats who deliver a policy and the discretion they exercise, which is exactly what interviewing caseworkers does. A top-down study would start from central policy makers' decision and ask whether it was carried out as intended.","know":"Caseworkers, teachers and police officers are classic street-level bureaucrats.","terms":["Top-down vs bottom-up implementation"],"src":[{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 2","quote":"Bottom-up approaches start from the street-level bureaucrats who deliver a policy and the discretion they exercise."}],"origin":"new"},{"id":"imp-02","type":"tf","q":"True or false: a top-down approach to implementation asks how far a central decision was carried out as intended.","a":true,"hint":"Think about where a top-down study begins.","exp":"True. Top-down approaches start from the decision of central policy makers and measure delivery against what was intended.","know":"The bottom-up approach instead starts from front-line staff and the discretion they exercise.","terms":["Top-down vs bottom-up implementation"],"src":[{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 2","quote":"Top-down approaches start from the decision of central policy makers and ask how far it was carried out as intended."}],"origin":"new"},{"id":"eva-01","type":"mc","q":"An evaluation of a school meals scheme checks whether meals reached the eligible pupils on time and how staff organised delivery. What kind of evaluation is it?","opts":["An outcome evaluation","Agenda setting","A process evaluation","Policy formulation"],"a":2,"hint":"Is it asking how the scheme was delivered, or what changed because of it?","exp":"A process evaluation examines how a policy was delivered, which is what this study does. An outcome evaluation would measure what changed as a result, for example pupils' health or attendance.","know":"Evaluation asks whether a policy achieved its objectives.","terms":["Process vs outcome evaluation"],"src":[{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 3","quote":"A process evaluation examines how a policy was delivered"}],"origin":"new"},{"id":"mss-01","type":"ma","q":"Which are the three streams in Kingdon's multiple streams framework? Choose all that apply.","opts":["The problem stream","The policy stream","The politics stream","The implementation stream","The evaluation stream"],"a":[0,1,2],"hint":"One stream is about conditions, one about proposals, one about public mood and elections.","exp":"The framework names the problem, policy and politics streams. Implementation and evaluation are stages of the policy cycle, a different model.","know":"The streams are described as largely independent of each other.","terms":["Multiple streams framework"],"src":[{"file":"materials/readings/Reading_MultipleStreams.md","loc":"all","quote":"three largely independent streams in policy making: the problem stream, the policy stream and the politics stream"}],"origin":"new"},{"id":"mss-02","type":"mc","q":"In the multiple streams framework, what does a policy entrepreneur do?","opts":["Measures what changed after a policy was put into effect","Delivers a policy and decides how to apply it case by case","Votes in the elections that form part of the politics stream","Links a preferred solution to a problem while a window is open"],"a":3,"hint":"The framework's key verb for this actor is 'couple'.","exp":"Policy entrepreneurs invest time and resources to couple, or link, a preferred solution to a problem while a policy window is open. Measuring change is outcome evaluation, applying a policy case by case is what street-level bureaucrats do, and voters are part of the politics stream rather than entrepreneurs.","know":"A policy window opens when the three streams come together, often only for a short time.","terms":["Multiple streams framework"],"src":[{"file":"materials/readings/Reading_MultipleStreams.md","loc":"all","quote":"Policy entrepreneurs are actors who invest time and resources to couple a preferred solution to a problem while the window is open."}],"origin":"new"},{"id":"thm-01","type":"tf","q":"True or false: compared with the policy cycle, the multiple streams framework puts more weight on timing and chance.","a":true,"hint":"Which model talks about windows that open only briefly?","exp":"True. The multiple streams framework stresses timing and chance more than the orderly sequence of the policy cycle.","know":"Both models are simplifications; they answer different questions about how policy is made.","terms":["Multiple streams framework","Policy cycle"],"themes":["How tidy is policy making?"],"src":[{"file":"materials/readings/Reading_MultipleStreams.md","loc":"all","quote":"The framework stresses timing and chance more than the orderly sequence of the policy cycle."}],"origin":"new"},{"id":"past-q1-02","type":"mc","q":"Which stage of the policy cycle involves developing and comparing options for addressing a problem?","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":1,"exp":"Policy formulation is the stage in which options for addressing a problem are developed and compared. Agenda setting comes before it: it decides which problems get attention at all.","know":"You answered Agenda setting on the quiz. The difference: agenda setting picks the problem; formulation designs the response.","terms":["Policy formulation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Policy formulation is the stage in which options for addressing a problem are developed and compared."}],"origin":"past","of":"past-q1-02","past":{"paper":"past/Quiz1_transcribed.md","loc":"Q2"}},{"id":"var-q1-02a","type":"mc","q":"A government already accepts that youth unemployment needs action. Officials are now drafting three possible schemes and comparing their costs. Which stage has the process reached?","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":1,"hint":"The problem is already on the agenda. What are officials doing with it?","exp":"The problem is already on the agenda, so agenda setting is over. Drafting and comparing schemes is policy formulation. Implementation would begin once a scheme is chosen and delivered, and evaluation would judge its results.","know":"The trap is the same as in the quiz: attention to a problem (agenda) is not the same as designing a response (formulation).","terms":["Policy formulation","Agenda setting"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Policy formulation is the stage in which options for addressing a problem are developed and compared."}],"origin":"variant","of":"past-q1-02"},{"id":"var-q1-02b","type":"tf","q":"True or false: deciding which problems receive serious attention from government is part of policy formulation.","a":false,"hint":"Which stage is about attention, and which about options?","exp":"False. Deciding which problems receive serious attention is agenda setting. Formulation comes after: it develops and compares options for a problem already on the agenda.","know":"Keep the order clear: agenda setting, then formulation, then decision making.","terms":["Agenda setting","Policy formulation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.2","quote":"come to receive serious attention from government"}],"origin":"variant","of":"past-q1-02"}],"notes":[{"id":"n-cycle","title":"The policy cycle and its stages","terms":["Policy cycle","Agenda setting","Policy formulation"],"body":"The **policy cycle** breaks policy making into five stages: agenda setting, policy formulation, decision making, implementation and evaluation.\n\n### Agenda setting\nOnly some problems, out of the many that could be addressed, receive serious attention. A **focusing event** (a disaster or crisis) can push an issue onto the agenda quickly.\n\n### Policy formulation\nOptions are developed and compared. Tools include:\n- regulation\n- taxes and subsidies\n- direct public provision\n- information campaigns\n\nChoosing a tool is a trade-off between effectiveness, cost and political acceptability.\n\n### Watch out\nThe cycle is a *simplification*: stages overlap, repeat and are sometimes skipped.","src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.1","quote":"The policy cycle divides public policy making into a sequence of stages"},{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.2","quote":"A focusing event, such as a disaster or a crisis, can move an issue onto the agenda very quickly."}]},{"id":"n-after","title":"Implementation and evaluation","terms":["Top-down vs bottom-up implementation","Process vs outcome evaluation"],"body":"**Top-down** studies start from the central decision and ask whether it was carried out as intended. **Bottom-up** studies start from street-level bureaucrats and the discretion they exercise.\n\n**Process evaluation** looks at how a policy was delivered; **outcome evaluation** measures what changed because of it. Findings can feed back into agenda setting, which is why the model is a cycle.","src":[{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 2","quote":"Bottom-up approaches start from the street-level bureaucrats who deliver a policy and the discretion they exercise."},{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 3","quote":"Evaluation findings can feed back into agenda setting"}]},{"id":"n-mss","title":"The multiple streams framework","terms":["Multiple streams framework"],"body":"Kingdon's framework has three largely independent streams: **problems**, **policies** and **politics**. When they come together a **policy window** opens, often briefly, and **policy entrepreneurs** try to couple their preferred solution to the problem.\n\nUnlike the tidy cycle, the framework stresses timing and chance.","src":[{"file":"materials/readings/Reading_MultipleStreams.md","loc":"all","quote":"A policy window opens when the three streams come together, often only for a short time."}]}]};
+</script>
+<script>
+(function(){
+'use strict';
+const E = window.EXAM || {meta:{}, mock:{}, groups:[], themes:[], questions:[], notes:[]};
+const M = E.meta || {}, MOCK = E.mock || {}, Q = E.questions || [], NOTES = E.notes || [];
+const BYID = {}; Q.forEach(q => { BYID[q.id] = q; });
+const GROUPS = E.groups || [], THEMES = E.themes || [];
+const ALL_TERMS = GROUPS.flatMap(g => g.terms);
+const TERM_Q = {}, THEME_Q = {}, NOTE_OF = {};
+ALL_TERMS.forEach(t => TERM_Q[t] = []);
+THEMES.forEach(t => THEME_Q[t] = []);
+Q.forEach(q => {
+  (q.terms||[]).forEach(t => { if (TERM_Q[t]) TERM_Q[t].push(q.id); });
+  (q.themes||[]).forEach(t => { if (THEME_Q[t]) THEME_Q[t].push(q.id); });
+});
+ALL_TERMS.forEach(t => {
+  TERM_Q[t] = TERM_Q[t].map((id,i)=>({id,i,p:BYID[id].terms.indexOf(t)===0?0:1})).sort((a,b)=>a.p-b.p||a.i-b.i).map(o=>o.id);
+});
+NOTES.forEach((n,i) => (n.terms||[]).forEach(t => { if (!(t in NOTE_OF)) NOTE_OF[t] = i; }));
+const PAST_IDS = (() => {
+  const orig = Q.filter(q => q.origin === 'past'), out = [];
+  orig.forEach(p => { out.push(p.id); Q.filter(v => v.origin === 'variant' && v.of === p.of).forEach(v => out.push(v.id)); });
+  Q.filter(v => v.origin === 'variant' && !out.includes(v.id)).forEach(v => out.push(v.id));
+  return out;
+})();
+const DAY = 864e5;
+const EXAM_T = M.exam_date ? new Date(M.exam_date + 'T09:00:00').getTime() : null;
+const daysLeft = () => EXAM_T ? Math.ceil((EXAM_T - Date.now()) / DAY) : null;
+
+/* ---------- storage ---------- */
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const KEY = 'exam-practice:' + slug((M.course||'') + '-' + (M.exam||'exam'));
+const blank = () => ({hist:{}, flags:{}, session:null, examN:Math.min(MOCK.questions||40, Q.length), examTimed:true, askConf:true,
+  cal:{sure:{n:0,c:0}, unsure:{n:0,c:0}, guess:{n:0,c:0}}});
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && typeof o === 'object') S = Object.assign(blank(), o); } } catch(e) {}
+if (S.session && (!Array.isArray(S.session.ids) || !S.session.ids.every(id => BYID[id]))) S.session = null;
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+
+/* ---------- helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const LET = 'ABCDEFGHIJ';
+const TYPE_LABEL = {mc:'Multiple choice', ma:'Choose all that apply', tf:'True / False', dd:'Matching', num:'Numerical answer'};
+const CONF = [['sure','Sure'],['unsure','Unsure'],['guess','Guess']];
+const ICON = {
+  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg>',
+  bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+  shuffle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  redo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/></svg>',
+  paper:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>'
+};
+
+function optsOf(q){ return q.type === 'tf' ? ['True','False'] : q.opts; }
+function keyOf(q){ return q.type === 'tf' ? (q.a ? 0 : 1) : q.a; }
+function emptySel(q){ return q.type === 'ma' ? [] : q.type === 'dd' ? q.blanks.map(()=>-1) : q.type === 'num' ? '' : null; }
+const numOk = v => v !== '' && v != null && Number.isFinite(parseFloat(String(v).replace(',', '.')));
+function hasAnswer(q, sel){
+  if (sel == null) return false;
+  if (q.type === 'ma') return sel.length > 0;
+  if (q.type === 'dd') return sel.every(v => v >= 0);
+  if (q.type === 'num') return numOk(sel);
+  return true;
+}
+function anyAnswer(q, sel){
+  if (sel == null) return false;
+  if (q.type === 'ma') return sel.length > 0;
+  if (q.type === 'dd') return sel.some(v => v >= 0);
+  if (q.type === 'num') return numOk(sel);
+  return true;
+}
+function grade(q, sel){
+  if (!anyAnswer(q, sel)) return false;
+  if (q.type === 'mc' || q.type === 'tf') return sel === keyOf(q);
+  if (q.type === 'ma') return q.a.slice().sort().join() === sel.slice().sort().join();
+  if (q.type === 'dd') return q.blanks.every((b,i) => sel[i] === b.a);
+  if (q.type === 'num') return Math.abs(parseFloat(String(sel).replace(',', '.')) - q.a) <= (q.tol || 0) + 1e-9;
+  return false;
+}
+function answerText(q){
+  if (q.type === 'mc') return LET[q.a] + '. ' + q.opts[q.a];
+  if (q.type === 'tf') return q.a ? 'True' : 'False';
+  if (q.type === 'ma') return q.a.slice().sort((x,y)=>x-y).map(i => LET[i]).join(', ');
+  if (q.type === 'num') return String(q.a) + (q.unit ? ' ' + q.unit : '') + (q.tol ? ' (±' + q.tol + ' accepted)' : '');
+  return '';
+}
+
+/* ---------- memory and review schedule ----------
+   Wrong or "don't know": back to box 0, due now.
+   Right: up one box (due after 1, 3 or 7 days), but a guess or a hinted answer is not promoted.
+   Nothing is scheduled later than half a day before the exam, so every item gets a last review. */
+function schedule(h, ok, conf, hinted){
+  const now = Date.now();
+  if (!ok) { h.box = 0; h.due = now; return; }
+  const weak = conf === 'guess' || hinted;
+  h.box = weak ? Math.max(1, h.box || 0) : Math.min(3, (h.box || 0) + 1);
+  let due = now + [0, 1, 3, 7][h.box] * DAY;
+  if (EXAM_T && now < EXAM_T - DAY/2 && due > EXAM_T - DAY/2) due = EXAM_T - DAY/2;
+  h.due = due;
+}
+function record(id, ok, r){
+  const h = S.hist[id] || {n:0, c:0, box:0};
+  h.n++; if (ok) h.c++; h.last = ok; h.t = Date.now();
+  h.conf = r && r.conf || null; h.dk = !!(r && r.dk); h.hint = !!(r && r.hint);
+  schedule(h, ok, h.conf, h.hint);
+  if (h.conf && S.cal[h.conf]) { S.cal[h.conf].n++; if (ok) S.cal[h.conf].c++; }
+  S.hist[id] = h;
+}
+const dueIds = () => Object.keys(S.hist).filter(id => BYID[id] && S.hist[id].due != null && S.hist[id].due <= Date.now());
+const sureWrongIds = () => Object.keys(S.hist).filter(id => BYID[id] && S.hist[id].conf === 'sure' && !S.hist[id].last);
+function stat(ids){
+  let seen = 0, right = 0;
+  ids.forEach(id => { const h = S.hist[id]; if (h) { seen++; if (h.last) right++; } });
+  const total = ids.length;
+  let st = 'none';
+  if (seen) { if (right/total >= 0.8) st = 'good'; else if (right/seen < 0.5) st = 'weak'; else st = 'mid'; }
+  return {seen, right, total, st, pct: total ? Math.round(100*right/total) : 0};
+}
+const ST_LABEL = {none:'Not started', weak:'Needs work', mid:'In progress', good:'Secure'};
+
+/* ---------- theme ---------- */
+const THEME_KEY = 'exam-practice-theme';
+function applyTheme(t){ if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }
+try { applyTheme(localStorage.getItem(THEME_KEY)); } catch(e) {}
+function isDark(){
+  const t = document.documentElement.getAttribute('data-theme');
+  if (t) return t === 'dark';
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+$('#themeBtn').addEventListener('click', () => { const t = isDark() ? 'light' : 'dark'; applyTheme(t); try { localStorage.setItem(THEME_KEY, t); } catch(e) {} });
+
+/* ---------- font size of the reading text (questions, options, explanations, notes) ----------
+   Only the text you read changes; buttons, labels and navigation keep their size.
+   Kept per browser, so every exam page opens at the size you chose. */
+const FS_KEY = 'exam-practice-fontsize', FS_STEPS = [14, 15, 16, 17, 18, 20, 22, 24, 26], FS_DEFAULT = 16;
+let fs = FS_DEFAULT;
+try { const v = parseInt(localStorage.getItem(FS_KEY), 10); if (FS_STEPS.includes(v)) fs = v; } catch(e) {}
+function applyFs(){
+  document.documentElement.style.setProperty('--read', fs + 'px');
+  $('#fsVal').textContent = fs + ' px';
+  $('#fsDown').disabled = fs <= FS_STEPS[0];
+  $('#fsUp').disabled = fs >= FS_STEPS[FS_STEPS.length-1];
+}
+function setFs(v){ fs = v; try { localStorage.setItem(FS_KEY, String(fs)); } catch(e) {} applyFs(); }
+function stepFs(d){ const i = FS_STEPS.indexOf(fs); setFs(FS_STEPS[Math.max(0, Math.min(FS_STEPS.length-1, (i < 0 ? 2 : i) + d))]); }
+function toggleTextPop(open){
+  const p = $('#textPop'), b = $('#textBtn');
+  const o = open == null ? p.hidden : open;
+  p.hidden = !o; b.setAttribute('aria-expanded', String(o));
+}
+$('#textBtn').addEventListener('click', e => { e.stopPropagation(); toggleTextPop(); });
+$('#fsDown').addEventListener('click', () => stepFs(-1));
+$('#fsUp').addEventListener('click', () => stepFs(1));
+$('#fsVal').addEventListener('click', () => setFs(FS_DEFAULT));
+document.addEventListener('click', e => { if (!$('#textPop').hidden && !e.target.closest('#textPop') && !e.target.closest('#textBtn')) toggleTextPop(false); });
+applyFs();
+
+/* ---------- chrome ---------- */
+$('#brandMark').textContent = (M.course || 'E').trim().charAt(0).toUpperCase();
+$('#brandTitle').textContent = (M.exam || 'Exam') + ' · Practice';
+$('#brandSub').textContent = M.course || 'Review by question';
+if (M.preview) { const b = document.createElement('div'); b.className = 'banner'; b.textContent = 'Preview build: includes questions that have not passed the blind check yet.'; document.body.insertBefore(b, document.body.firstChild); }
+if (!NOTES.length) $('#notesBtn').hidden = true;
+$('#notesBtn').addEventListener('click', () => openNote(curNote || 0));
+
+let view = 'home', current = null, curNote = null;
+function show(v){
+  view = v;
+  ['home','quiz','results','notes'].forEach(n => { $('#view-' + n).hidden = n !== v; });
+  document.body.classList.remove('nav-open');
+  renderSidebar(); renderTop();
+  window.scrollTo(0, 0);
+}
+function renderTop(){
+  const ids = Object.keys(S.hist).filter(id => BYID[id]);
+  const right = ids.filter(id => S.hist[id].last).length;
+  const d = daysLeft();
+  $('#topStats').innerHTML =
+    (d != null && d >= 0 ? `<span class="cd">${d === 0 ? 'Exam today' : d === 1 ? '1 day<span class="ts-hide"> to go</span>' : d + ' days<span class="ts-hide"> to go</span>'}</span>` : '') +
+    `<span class="ts-hide">Attempted <b>${ids.length}</b>/${Q.length}</span>` +
+    `<span class="ts-hide-sm">Correct <b>${ids.length ? Math.round(100*right/ids.length) : 0}%</b></span>` +
+    `<span class="ts-hide">Due <b>${dueIds().length}</b></span>`;
+}
+
+/* ---------- sidebar ---------- */
+let filter = '';
+function renderSidebar(){
+  const sb = $('#sidebar');
+  if (view === 'notes') {
+    let h = `<button class="side-home" data-go="home">← Practice</button><div class="side-h">Review notes</div><ul class="side-list">`;
+    NOTES.forEach((n,i) => { h += `<li><button class="side-item${i===curNote?' active':''}" data-note="${i}"><span>${esc(n.title)}</span></button></li>`; });
+    sb.innerHTML = h + '</ul>';
+    return;
+  }
+  const f = filter.trim().toLowerCase();
+  const act = (k, key) => current && view !== 'home' && current.kind === k && current.key === key ? ' active' : '';
+  let h = `<button class="side-home${view==='home'?' active':''}" data-go="home">Overview and progress</button>`;
+  if (NOTES.length) h += `<button class="side-home" data-note="${curNote || 0}">${ICON.book.replace('<svg','<svg width="16" height="16"')} Review notes</button>`;
+  h += `<input class="side-search" id="sideSearch" type="search" placeholder="Find a term…" value="${esc(filter)}" aria-label="Find a term">`;
+  GROUPS.forEach(g => {
+    const ts = g.terms.filter(t => !f || t.toLowerCase().includes(f));
+    if (!ts.length) return;
+    h += `<div class="side-h">${esc(g.name)}</div><ul class="side-list">`;
+    ts.forEach(t => {
+      const s = stat(TERM_Q[t]);
+      h += `<li><button class="side-item${act('term',t)}" data-term="${esc(t)}" title="${ST_LABEL[s.st]}: ${s.right}/${s.total} correct"><span class="dot st-${s.st}"></span><span>${esc(t)}</span><span class="n">${s.total}</span></button></li>`;
+    });
+    h += '</ul>';
+  });
+  const th = THEMES.filter(t => !f || t.toLowerCase().includes(f));
+  if (th.length) {
+    h += `<div class="side-h">General themes</div><ul class="side-list">`;
+    th.forEach(t => { const s = stat(THEME_Q[t]); h += `<li><button class="side-item${act('theme',t)}" data-theme-q="${esc(t)}"><span class="dot st-${s.st}"></span><span>${esc(t)}</span><span class="n">${s.total}</span></button></li>`; });
+    h += '</ul>';
+  }
+  const hadFocus = document.activeElement && document.activeElement.id === 'sideSearch';
+  const pos = hadFocus ? document.activeElement.selectionStart : 0;
+  sb.innerHTML = h;
+  if (hadFocus) { const i = $('#sideSearch'); i.focus(); try { i.setSelectionRange(pos, pos); } catch(e) {} }
+}
+$('#sidebar').addEventListener('input', e => { if (e.target.id === 'sideSearch') { filter = e.target.value; renderSidebar(); } });
+$('#sidebar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.go === 'home') { goHome(); return; }
+  if (b.dataset.note != null) { openNote(+b.dataset.note); return; }
+  if (b.dataset.term) startTerm(b.dataset.term);
+  if (b.dataset.themeQ) startTheme(b.dataset.themeQ);
+});
+$('#menuBtn').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+$('#scrim').addEventListener('click', () => document.body.classList.remove('nav-open'));
+$('#brandBtn').addEventListener('click', () => goHome());
+
+/* ---------- starting sets ---------- */
+function startSet(o){
+  S.session = {title:o.title, sub:o.sub||'', kind:o.kind, key:o.key||null, ids:o.ids, idx:0, resp:{},
+    mode:o.mode||'practice', submitted:false, start:Date.now(), limit:o.limit||null, ended:false};
+  current = {kind:o.kind, key:o.key||null};
+  save(); stopTimer(); show('quiz'); renderQuiz(); startTimer();
+}
+function startTerm(t){
+  const s = stat(TERM_Q[t]);
+  startSet({kind:'term', key:t, title:t, sub:`${TERM_Q[t].length} questions on this term · ${ST_LABEL[s.st].toLowerCase()} (${s.right}/${s.total} correct)`, ids:TERM_Q[t].slice()});
+}
+function startTheme(t){ startSet({kind:'theme', key:t, title:t, sub:`${THEME_Q[t].length} questions on this theme`, ids:THEME_Q[t].slice()}); }
+function startMixed(n){ startSet({kind:'mixed', title:'Mixed practice', sub:`${Math.min(n, Q.length)} questions drawn at random from the whole scope`, ids:shuffle(Q.map(q=>q.id)).slice(0,n)}); }
+function startDue(){
+  const sw = new Set(sureWrongIds());
+  const ids = dueIds().sort((a,b) => (sw.has(b)-sw.has(a)) || (S.hist[a].box - S.hist[b].box) || (S.hist[a].due - S.hist[b].due)).slice(0, 40);
+  if (!ids.length) { notice('Nothing due', 'Questions you miss, guess or answer with a hint come back here on a schedule that ends before the exam.'); return; }
+  startSet({kind:'due', title:'Review due', sub:`${ids.length} question${ids.length>1?'s':''} due now · confident mistakes first`, ids});
+}
+function startWeak(){
+  const terms = ALL_TERMS.map(t => ({t, s:stat(TERM_Q[t])})).sort((a,b) => (a.s.right/a.s.total) - (b.s.right/b.s.total) || a.s.seen - b.s.seen);
+  const out = [], seen = new Set();
+  for (const {t} of terms) {
+    shuffle(TERM_Q[t].filter(id => !seen.has(id) && !(S.hist[id] && S.hist[id].last))).slice(0, 2).forEach(id => { out.push(id); seen.add(id); });
+    if (out.length >= 20) break;
+  }
+  if (!out.length) { notice('Nothing to target', 'Every question is currently answered correctly. Try a mock exam instead.'); return; }
+  startSet({kind:'weak', title:'Weak spots', sub:'Unseen and missed questions from your weakest terms', ids:out});
+}
+function startPast(){ startSet({kind:'past', title:'Past-paper mistakes', sub:'Questions you missed on past papers, each followed by new questions on the same idea', ids:PAST_IDS.slice()}); }
+function startList(kind, title, ids, empty){
+  if (!ids.length) { notice('Nothing here yet', empty); return; }
+  startSet({kind, title, sub:`${ids.length} question${ids.length>1?'s':''}`, ids});
+}
+function balancedPick(pool, k, used){
+  const by = {};
+  shuffle(pool).forEach(id => { if (used.has(id)) return; const t = (BYID[id].terms||[])[0] || (BYID[id].themes||[])[0] || '-'; (by[t] = by[t] || []).push(id); });
+  const keys = shuffle(Object.keys(by)), out = [];
+  while (out.length < k && keys.some(t => by[t].length)) keys.forEach(t => { if (out.length < k && by[t].length) out.push(by[t].shift()); });
+  out.forEach(id => used.add(id));
+  return out;
+}
+function startExam(){
+  const n = Math.min(S.examN, Q.length), used = new Set();
+  const mix = MOCK.mix || {}, tot = Object.values(mix).reduce((a,b)=>a+b,0);
+  let out = [];
+  if (tot) Object.entries(mix).forEach(([t,v]) => { out = out.concat(balancedPick(Q.filter(q => q.type === t).map(q => q.id), Math.round(n*v/tot), used)); });
+  out = out.slice(0, n).concat(balancedPick(Q.map(q => q.id), Math.max(0, n - out.length), used));
+  const ids = shuffle(out);
+  const perQ = MOCK.minutes && MOCK.questions ? MOCK.minutes / MOCK.questions : 1;
+  const mins = Math.round(ids.length * perQ);
+  startSet({kind:'exam', mode:'exam', title:'Mock exam', sub:`${ids.length} questions in the exam's mix of types · answers after you submit` + (S.examTimed ? ` · ${mins} minutes` : ''), ids, limit:S.examTimed ? mins*60 : null});
+}
+
+/* ---------- quiz ---------- */
+function sess(){ return S.session; }
+function curQ(){ const s = sess(); return BYID[s.ids[s.idx]]; }
+function respOf(id){ const s = sess(); if (!s.resp[id]) s.resp[id] = {sel:emptySel(BYID[id]), done:false, ok:false, conf:null, hint:false, dk:false}; return s.resp[id]; }
+function revealed(id){ const s = sess(); return s.mode === 'exam' ? s.submitted : !!(s.resp[id] && s.resp[id].done); }
+
+function renderQuiz(){
+  const s = sess(); if (!s) { goHome(); return; }
+  const q = curQ(), r = respOf(q.id), rev = revealed(q.id), total = s.ids.length, practice = s.mode === 'practice';
+  const answered = s.ids.filter(id => s.resp[id] && (s.mode==='exam' ? anyAnswer(BYID[id], s.resp[id].sel) : s.resp[id].done)).length;
+  const kindLabel = {term:'Review-guide term', theme:'Theme', mixed:'Practice', weak:'Targeted practice', missed:'Second chance', flagged:'Flagged', due:'Spaced review', past:'Past papers', sure:'Confident mistakes', exam: s.submitted ? 'Mock exam · review' : 'Mock exam'}[s.kind] || 'Practice';
+  let h = `<div class="qhead"><div><div class="eyebrow">${kindLabel}</div><h1>${esc(s.title)}</h1><div class="sub">${esc(s.sub)}</div></div><div class="qhead-r">`;
+  if (s.mode === 'exam' && !s.submitted) {
+    if (s.limit) h += `<span class="timer" id="timer" aria-live="off">--:--</span>`;
+    h += `<button class="btn primary small" data-act="submit">Submit exam</button>`;
+  } else h += `<button class="btn small" data-act="finish">${s.mode==='exam' ? 'Results' : 'Finish set'}</button>`;
+  h += `</div></div><div class="progress" aria-hidden="true"><i style="width:${Math.round(100*answered/total)}%"></i></div><nav class="qmap" aria-label="Questions in this set">`;
+  s.ids.forEach((id,i) => {
+    const rr = s.resp[id]; let c = '';
+    if (s.mode === 'exam' && !s.submitted) { if (rr && anyAnswer(BYID[id], rr.sel)) c = 'ans'; }
+    else if (rr && rr.done) c = rr.ok ? 'ok' : (s.mode === 'exam' && !anyAnswer(BYID[id], rr.sel)) ? '' : 'bad';
+    if (i === s.idx) c += ' cur';
+    if (S.flags[id]) c += ' flag';
+    h += `<button class="${c}" data-jump="${i}" aria-label="Question ${i+1}${S.flags[id]?', flagged':''}">${i+1}</button>`;
+  });
+  h += `</nav><article class="card qcard"><div class="qmeta"><span class="qnum">Question ${s.idx+1} of ${total}</span><span class="qtype">${TYPE_LABEL[q.type]}</span>`;
+  if (q.origin === 'past') h += `<span class="qtype" style="background:var(--warn-tint);color:var(--warn)">Past paper</span>`;
+  h += `<button class="flagbtn" data-act="flag" aria-pressed="${S.flags[q.id]?'true':'false'}">${ICON.flag}${S.flags[q.id]?'Flagged':'Flag'}</button></div>`;
+  h += `<p class="stem">${esc(q.q)}</p>`;
+  if (q.type === 'ma' && !rev) h += `<p class="instr">Select every correct option. Only an exact match counts as correct.</p>`;
+  if (q.type === 'dd' && !rev) h += `<p class="instr">Choose an answer for each row.</p>`;
+  if (q.type === 'num' && !rev) h += `<p class="instr">Type a number${q.unit ? ' (in ' + esc(q.unit) + ')' : ''}${q.tol ? ', answers within ±' + q.tol + ' are accepted' : ''}, then press Enter.</p>`;
+  h += renderOptions(q, r, rev);
+  if (practice && !rev) {
+    if (r.hint && q.hint) h += `<div class="hintbox">${ICON.bulb}<div><b>Hint.</b> ${esc(q.hint)}</div></div>`;
+    if (S.askConf) h += `<div class="conf"><span>How sure are you?</span><div class="seg" role="group" aria-label="Confidence">${CONF.map(([k,l]) => `<button data-conf="${k}" aria-pressed="${r.conf===k}">${l}</button>`).join('')}</div></div>`;
+  }
+  if (rev) h += renderFeedback(q, r);
+  h += `</article>`;
+  const last = s.idx === total - 1;
+  let main;
+  if (practice) {
+    if (!r.done) main = `<button class="btn primary" data-act="check" ${hasAnswer(q, r.sel)?'':'disabled'}>Check answer</button>`;
+    else main = last ? `<button class="btn primary" data-act="finish">See results</button>` : `<button class="btn primary" data-act="next">Next question →</button>`;
+  } else if (!s.submitted) main = last ? `<button class="btn primary" data-act="submit">Review and submit</button>` : `<button class="btn primary" data-act="next">Next →</button>`;
+  else main = last ? `<button class="btn primary" data-act="finish">Back to results</button>` : `<button class="btn primary" data-act="next">Next →</button>`;
+  h += `<div class="qnav"><button class="btn" data-act="prev" ${s.idx===0?'disabled':''} aria-label="Previous question">←<span class="ts-hide"> Previous</span></button><span class="spacer"></span>`;
+  if (practice && !r.done) {
+    if (q.hint && !r.hint) h += `<button class="btn ghost" data-act="hint">${ICON.bulb.replace('<svg','<svg width="16" height="16"')}Hint</button>`;
+    h += `<button class="btn" data-act="dk">I don't know</button>`;
+  }
+  h += main + `</div>`;
+  const kh = [];
+  if (optsOf(q)) kh.push(`<span><span class="kbd">1</span>–<span class="kbd">${Math.min(optsOf(q).length,9)}</span> choose</span>`);
+  kh.push(`<span><span class="kbd">Enter</span> check / next</span>`);
+  if (practice && !r.done) { if (q.hint) kh.push(`<span><span class="kbd">H</span> hint</span>`); kh.push(`<span><span class="kbd">D</span> don't know</span>`); if (S.askConf) kh.push(`<span><span class="kbd">S</span><span class="kbd">U</span><span class="kbd">G</span> how sure</span>`); }
+  kh.push(`<span><span class="kbd">←</span><span class="kbd">→</span> move</span><span><span class="kbd">F</span> flag</span><span><span class="kbd">+</span><span class="kbd">−</span> font size</span>`);
+  h += `<div class="kbd-hint">${kh.join('')}</div>`;
+  $('#view-quiz').innerHTML = `<div class="wrap">${h}</div>`;
+  updateTimer();
+}
+
+function renderOptions(q, r, rev){
+  if (q.type === 'num') {
+    const v = r.sel == null ? '' : r.sel, cls = rev ? (grade(q, r.sel) ? ' ok' : ' bad') : '';
+    return `<div class="num-row${cls}"><label for="num-in">Your answer</label><input id="num-in" type="text" inputmode="decimal" autocomplete="off" value="${esc(v)}" ${rev?'disabled':''} placeholder="Type a number">${rev && !grade(q, r.sel) ? `<div class="dd-fix">✓ Correct answer: ${esc(answerText(q))}</div>` : ''}</div>`;
+  }
+  if (q.type === 'dd') {
+    let h = `<div class="dd">`;
+    q.blanks.forEach((b,i) => {
+      const v = r.sel ? r.sel[i] : -1, cls = rev ? (v === b.a ? ' ok' : ' bad') : '';
+      h += `<div class="dd-row${cls}"><label for="dd-${i}">${esc(b.label)}</label><select id="dd-${i}" data-blank="${i}" ${rev?'disabled':''}><option value="-1">Choose…</option>`;
+      b.opts.forEach((o,j) => { h += `<option value="${j}" ${v===j?'selected':''}>${esc(o)}</option>`; });
+      h += `</select>`;
+      if (rev && v !== b.a) h += `<div class="dd-fix">✓ Correct answer: ${esc(b.opts[b.a])}</div>`;
+      h += `</div>`;
+    });
+    return h + `</div>`;
+  }
+  const opts = optsOf(q), key = keyOf(q), multi = q.type === 'ma';
+  let h = `<div class="opts${multi?' ma':''}" role="${multi?'group':'radiogroup'}">`;
+  opts.forEach((o,i) => {
+    const sel = multi ? (r.sel||[]).includes(i) : r.sel === i;
+    let cls = '', mark = '';
+    if (!rev) { if (sel) cls = ' sel'; }
+    else {
+      const isKey = multi ? key.includes(i) : key === i;
+      if (isKey && sel) { cls = ' is-correct'; mark = multi ? '✓ Correct' : '✓ Your answer'; }
+      else if (isKey && !sel) { cls = multi ? ' is-missed' : ' is-correct'; mark = multi ? 'Missed' : '✓ Answer'; }
+      else if (!isKey && sel) { cls = ' is-wrong'; mark = '✗ Your answer'; }
+      else cls = ' dim';
+    }
+    h += `<button class="opt${cls}" data-opt="${i}" role="${multi?'checkbox':'radio'}" aria-checked="${sel}" ${rev?'disabled':''}><span class="opt-key">${LET[i]}</span><span class="opt-text">${esc(o)}</span>${mark?`<span class="opt-mark">${mark}</span>`:''}</button>`;
+  });
+  return h + `</div>`;
+}
+
+function renderFeedback(q, r){
+  const s = sess(), answered = anyAnswer(q, r.sel), ok = s.mode === 'exam' ? grade(q, r.sel) : r.ok;
+  let cls, icon, head, detail = '';
+  if (r.dk) { cls = 'na'; icon = '?'; head = 'Not known yet.'; }
+  else if (ok) { cls = 'ok'; icon = '✓'; head = 'Correct.'; }
+  else if (!answered) { cls = 'na'; icon = '–'; head = 'Not answered.'; }
+  else { cls = 'bad'; icon = '✗'; head = 'Not quite.'; }
+  if (q.type === 'dd') {
+    const n = q.blanks.filter((b,i) => r.sel && r.sel[i] === b.a).length;
+    detail = ok ? 'All rows are matched correctly.' : r.dk ? 'The correct answers are shown in green.' : `${n} of ${q.blanks.length} rows matched correctly. The correct answers are shown in green.`;
+  } else if (q.type === 'ma') detail = `The correct set is ${esc(answerText(q))}.` + (ok || r.dk ? '' : ' A partly right selection still counts as wrong.');
+  else detail = `${ok ? 'The answer is' : 'The correct answer is'} ${esc(answerText(q).replace(/[.\s]+$/, ''))}.`;
+  let h = `<section class="fb" aria-live="polite"><div class="verdict ${cls}"><span class="vi">${icon}</span><div><strong>${head}</strong> ${detail}</div></div>`;
+  if (s.mode === 'practice') {
+    if (r.dk) h += `<div class="callout">Saying “I don't know” is better than a lucky guess: this question is now in your review queue and will come back until you know it.</div>`;
+    else if (!ok && r.conf === 'sure') h += `<div class="callout bad"><b>You were sure, and it was wrong.</b> These are the mistakes most worth fixing, because they would not feel like mistakes in the exam. It goes to the top of your review queue.</div>`;
+    else if (ok && r.conf === 'guess') h += `<div class="callout warn"><b>Right, but a guess.</b> It will come back tomorrow so you can get it right on purpose.</div>`;
+    else if (ok && r.hint) h += `<div class="callout warn"><b>Right with a hint.</b> It will come back tomorrow, to try without one.</div>`;
+  }
+  if (q.exp) h += `<div class="fb-block"><h3>${ICON.bulb}Explanation</h3><p>${esc(q.exp)}</p></div>`;
+  if (q.know) h += `<div class="fb-block know"><h3>${ICON.book}Relevant knowledge</h3><p>${esc(q.know)}</p></div>`;
+  h += `<div class="fb-foot">`;
+  if ((q.src||[]).length) h += `<div class="src"><b>Source</b><ul class="srcs">${q.src.map(x => `<li><span class="f">${esc(x.file)}, ${esc(x.loc)}</span><q>${esc(x.quote)}</q></li>`).join('')}</ul></div>`;
+  if (q.past) h += `<div class="src"><b>Past paper</b>${esc(q.past.paper || '')}${q.past.loc ? ', ' + esc(q.past.loc) : ''}</div>`;
+  const notes = [...new Set((q.terms||[]).filter(t => t in NOTE_OF).map(t => NOTE_OF[t]))];
+  const chips = (q.terms||[]).filter(t => TERM_Q[t]).map(t => `<button class="chip" data-term="${esc(t)}">${esc(t)}</button>`).join('') +
+    (q.themes||[]).filter(t => THEME_Q[t]).map(t => `<button class="chip theme" data-theme-q="${esc(t)}">${esc(t)}</button>`).join('') +
+    notes.map(i => `<button class="chip theme" data-note="${i}">${ICON.book.replace('<svg','<svg width="13" height="13"')} Note: ${esc(NOTES[i].title)}</button>`).join('');
+  if (chips) h += `<div class="chips"><b>Next</b>${chips}</div>`;
+  return h + `</div></section>`;
+}
+
+function select(i){
+  const q = curQ(); if (revealed(q.id)) return;
+  const r = respOf(q.id);
+  if (q.type === 'ma') { const set = new Set(r.sel); set.has(i) ? set.delete(i) : set.add(i); r.sel = [...set].sort((a,b)=>a-b); }
+  else if (q.type === 'dd') return;
+  else r.sel = i;
+  save(); renderQuiz();
+}
+function setConf(k){ const s = sess(), q = curQ(); if (s.mode !== 'practice' || revealed(q.id)) return; const r = respOf(q.id); r.conf = r.conf === k ? null : k; save(); renderQuiz(); }
+function showHint(){ const s = sess(), q = curQ(); if (s.mode !== 'practice' || revealed(q.id) || !q.hint) return; respOf(q.id).hint = true; save(); renderQuiz(); }
+function dontKnow(){
+  const s = sess(), q = curQ(), r = respOf(q.id);
+  if (s.mode !== 'practice' || r.done) return;
+  r.dk = true; r.done = true; r.ok = false; r.conf = null; r.sel = emptySel(q); record(q.id, false, r);
+  save(); renderQuiz(); renderSidebar(); renderTop();
+}
+function check(){
+  const s = sess(), q = curQ(), r = respOf(q.id);
+  if (s.mode !== 'practice' || r.done || !hasAnswer(q, r.sel)) return;
+  r.done = true; r.ok = grade(q, r.sel); record(q.id, r.ok, r);
+  save(); renderQuiz(); renderSidebar(); renderTop();
+  const fb = $('.fb'); if (fb && fb.getBoundingClientRect().top > window.innerHeight - 120) fb.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function go(i){ const s = sess(); if (i < 0 || i >= s.ids.length) return; s.idx = i; save(); renderQuiz(); window.scrollTo(0, 0); }
+function toggleFlag(){ const q = curQ(); if (S.flags[q.id]) delete S.flags[q.id]; else S.flags[q.id] = true; save(); renderQuiz(); }
+function submitExam(force){
+  const s = sess(); if (s.mode !== 'exam' || s.submitted) return;
+  const un = s.ids.filter(id => !(s.resp[id] && anyAnswer(BYID[id], s.resp[id].sel))).length;
+  if (!force) {
+    modal('Submit the exam?', un > 0 ? `You have ${un} unanswered question${un>1?'s':''}. Unanswered questions count as wrong.` : 'Your answers will be graded and the explanations revealed.', [
+      {label:'Keep working', act:()=>{}}, {label:'Submit', primary:true, act:()=>submitExam(true)}]);
+    return;
+  }
+  s.ids.forEach(id => { const r = respOf(id), q = BYID[id]; r.ok = grade(q, r.sel); r.done = true; if (anyAnswer(q, r.sel)) record(id, r.ok, null); });
+  s.submitted = true; s.elapsed = Math.round((Date.now() - s.start)/1000);
+  stopTimer(); save(); showResults();
+}
+function finish(){
+  const s = sess();
+  if (s.mode === 'exam' && !s.submitted) { submitExam(false); return; }
+  s.ended = true; if (!s.elapsed) s.elapsed = Math.round((Date.now() - s.start)/1000);
+  save(); showResults();
+}
+
+$('#view-quiz').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.opt != null) { select(+b.dataset.opt); return; }
+  if (b.dataset.jump != null) { go(+b.dataset.jump); return; }
+  if (b.dataset.conf) { setConf(b.dataset.conf); return; }
+  if (b.dataset.term) { startTerm(b.dataset.term); return; }
+  if (b.dataset.themeQ) { startTheme(b.dataset.themeQ); return; }
+  if (b.dataset.note != null) { openNote(+b.dataset.note); return; }
+  const a = b.dataset.act;
+  if (a === 'check') check();
+  else if (a === 'next') go(sess().idx + 1);
+  else if (a === 'prev') go(sess().idx - 1);
+  else if (a === 'flag') toggleFlag();
+  else if (a === 'hint') showHint();
+  else if (a === 'dk') dontKnow();
+  else if (a === 'submit') submitExam(false);
+  else if (a === 'finish') finish();
+});
+$('#view-quiz').addEventListener('input', e => {
+  if (e.target.id !== 'num-in') return;
+  const q = curQ(); if (revealed(q.id)) return;
+  const r = respOf(q.id); r.sel = e.target.value; save();
+  const btn = $('[data-act="check"]'); if (btn) btn.disabled = !hasAnswer(q, r.sel);
+  if (sess().mode === 'exam') renderQuizMapOnly();
+});
+$('#view-quiz').addEventListener('change', e => {
+  const el = e.target; if (el.dataset.blank == null) return;
+  const q = curQ(); if (revealed(q.id)) return;
+  const r = respOf(q.id); r.sel[+el.dataset.blank] = +el.value; save();
+  const btn = $('[data-act="check"]'); if (btn) btn.disabled = !hasAnswer(q, r.sel);
+  if (sess().mode === 'exam') renderQuizMapOnly();
+});
+function renderQuizMapOnly(){
+  const s = sess();
+  document.querySelectorAll('.qmap button').forEach((b,i) => { const id = s.ids[i], rr = s.resp[id]; b.classList.toggle('ans', !!(rr && anyAnswer(BYID[id], rr.sel))); });
+}
+
+document.addEventListener('keydown', e => {
+  if ($('#modal').classList.contains('open')) { if (e.key === 'Escape') closeModal(); return; }
+  if (e.key === 'Escape' && !$('#textPop').hidden) { toggleTextPop(false); return; }
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (!(tag === 'input' || tag === 'select' || tag === 'textarea') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); stepFs(1); return; }
+    if (e.key === '-' || e.key === '_') { e.preventDefault(); stepFs(-1); return; }
+  }
+  if (view !== 'quiz' || !sess()) return;
+  if (tag === 'input' && e.target.id === 'num-in' && e.key === 'Enter') {
+    e.preventDefault(); const s0 = sess(), q0 = curQ(), r0 = respOf(q0.id);
+    if (s0.mode === 'practice' && !r0.done) { if (hasAnswer(q0, r0.sel)) check(); }
+    else if (s0.idx < s0.ids.length - 1) go(s0.idx + 1); else finish();
+    return;
+  }
+  if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const s = sess(), q = curQ(), k = e.key.toLowerCase();
+  if (/^[1-9]$/.test(e.key)) { const i = +e.key - 1, o = optsOf(q); if (o && i < o.length) { e.preventDefault(); select(i); } }
+  else if (e.key === 'Enter') {
+    if (e.target.tagName === 'BUTTON' && !e.target.closest('.opts')) return;
+    e.preventDefault();
+    const r = respOf(q.id);
+    if (s.mode === 'practice' && !r.done) { if (hasAnswer(q, r.sel)) check(); }
+    else if (s.idx < s.ids.length - 1) go(s.idx + 1); else finish();
+  }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); go(s.idx + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); go(s.idx - 1); }
+  else if (k === 'f') { e.preventDefault(); toggleFlag(); }
+  else if (k === 'h') { e.preventDefault(); showHint(); }
+  else if (k === 'd') { e.preventDefault(); dontKnow(); }
+  else if (S.askConf && (k === 's' || k === 'u' || k === 'g')) { e.preventDefault(); setConf({s:'sure', u:'unsure', g:'guess'}[k]); }
+});
+
+/* ---------- timer ---------- */
+let tick = null;
+function startTimer(){ stopTimer(); const s = sess(); if (s && s.mode === 'exam' && s.limit && !s.submitted) tick = setInterval(updateTimer, 1000); }
+function stopTimer(){ if (tick) clearInterval(tick); tick = null; }
+function updateTimer(){
+  const s = sess(), el = $('#timer'); if (!s || !s.limit || s.submitted) return;
+  const left = s.limit - Math.floor((Date.now() - s.start)/1000);
+  if (left <= 0) { stopTimer(); submitExam(true); return; }
+  if (el) { el.textContent = fmt(left); el.classList.toggle('low', left < 300); }
+}
+const fmt = sec => { const m = Math.floor(sec/60), x = sec % 60; return (m>=60? Math.floor(m/60)+':'+String(m%60).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
+
+/* ---------- results ---------- */
+function showResults(){
+  const s = sess(); current = {kind:s.kind, key:s.key};
+  const ids = s.ids, done = ids.filter(id => s.resp[id] && s.resp[id].done), right = done.filter(id => s.resp[id].ok).length;
+  const denom = s.mode === 'exam' ? ids.length : done.length, pct = denom ? Math.round(100*right/denom) : 0;
+  const C = 2*Math.PI*54, col = pct >= 80 ? 'var(--ok)' : pct >= 50 ? 'var(--warn)' : 'var(--bad)';
+  const verdict = !denom ? 'No answers checked yet' : pct >= 90 ? 'Excellent: exam ready' : pct >= 80 ? 'Strong result' : pct >= 60 ? 'Solid, with gaps to close' : 'Worth another pass';
+  const skipped = ids.length - done.length;
+  let h = `<div class="wrap"><div class="eyebrow">${s.mode==='exam'?'Mock exam results':'Set results'}</div>`;
+  h += `<div class="card res-hero" style="margin-top:10px"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="var(--surface-2)" stroke-width="10"/><circle cx="60" cy="60" r="54" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><div class="lbl"><b>${pct}%</b><span>${right} / ${denom}</span></div></div>`;
+  h += `<div><h1>${verdict}</h1><p>${esc(s.title)} · ${ids.length} questions${s.mode==='practice' && skipped ? ` · ${skipped} not checked` : ''}${s.elapsed ? ` · time ${fmt(s.elapsed)}` : ''}</p>`;
+  if (s.mode === 'practice') {
+    const sw = done.filter(id => !s.resp[id].ok && s.resp[id].conf === 'sure').length, dk = done.filter(id => s.resp[id].dk).length, gs = done.filter(id => s.resp[id].ok && s.resp[id].conf === 'guess').length;
+    const bits = []; if (sw) bits.push(`${sw} confident mistake${sw>1?'s':''}`); if (gs) bits.push(`${gs} lucky guess${gs>1?'es':''}`); if (dk) bits.push(`${dk} “don't know”`);
+    if (bits.length) h += `<p style="margin-top:6px;color:var(--muted)">${bits.join(' · ')}: all added to your review queue.</p>`;
+  }
+  h += `<div class="res-actions"><button class="btn primary" data-r="review">Review answers</button>`;
+  const missed = ids.filter(id => s.resp[id] && s.resp[id].done && !s.resp[id].ok);
+  if (missed.length) h += `<button class="btn" data-r="missed">Retry the ${missed.length} missed</button>`;
+  h += `<button class="btn" data-r="again">Restart this set</button><button class="btn ghost" data-r="home">Overview</button></div></div></div>`;
+  const per = {};
+  ids.forEach(id => (BYID[id].terms||[]).forEach(t => { if (!TERM_Q[t]) return; per[t] = per[t] || {n:0, c:0}; const r = s.resp[id]; if (s.mode==='exam' || (r && r.done)) { per[t].n++; if (r && r.ok) per[t].c++; } }));
+  const rows = Object.entries(per).filter(([,v]) => v.n).sort((a,b) => a[1].c/a[1].n - b[1].c/b[1].n || b[1].n - a[1].n);
+  if (rows.length) {
+    h += `<div class="sec-h"><h2>By term</h2><p>Weakest first. Overall status reflects every attempt.</p></div><div class="card" style="overflow:hidden"><table class="rtable"><thead><tr><th>Term</th><th>This set</th><th class="num">Score</th><th>Overall</th><th></th></tr></thead><tbody>`;
+    rows.forEach(([t,v]) => {
+      const p = Math.round(100*v.c/v.n), c = p >= 80 ? 'var(--ok)' : p >= 50 ? 'var(--warn)' : 'var(--bad)', st = stat(TERM_Q[t]);
+      h += `<tr><td>${esc(t)}</td><td><div class="bar"><i style="width:${p}%;background:${c}"></i></div></td><td class="num">${v.c}/${v.n}</td><td><span class="chip" style="gap:6px"><span class="dot st-${st.st}"></span>${ST_LABEL[st.st]}</span></td><td style="text-align:right"><button class="btn small" data-term="${esc(t)}">Practise</button></td></tr>`;
+    });
+    h += `</tbody></table></div>`;
+  }
+  h += `<div class="sec-h"><h2>Questions</h2><p>Select a question to see its explanation.</p></div><div class="card"><ul class="qlist">`;
+  ids.forEach((id,i) => {
+    const r = s.resp[id], q = BYID[id];
+    let st = 'na', ic = '–';
+    if (r && r.done) { st = r.ok ? 'ok' : 'bad'; ic = r.ok ? '✓' : r.dk ? '?' : '✗'; }
+    if (s.mode === 'exam' && r && r.done && !anyAnswer(q, r.sel)) { st = 'na'; ic = '–'; }
+    h += `<li><button data-rev="${i}"><span class="st ${st}">${ic}</span><span class="qn">${i+1}</span><span class="qt">${esc(q.q)}</span></button></li>`;
+  });
+  $('#view-results').innerHTML = h + `</ul></div></div>`;
+  show('results');
+}
+$('#view-results').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const s = sess();
+  if (b.dataset.rev != null) { s.idx = +b.dataset.rev; save(); show('quiz'); renderQuiz(); return; }
+  if (b.dataset.term) { startTerm(b.dataset.term); return; }
+  const r = b.dataset.r;
+  if (r === 'review') { s.idx = 0; save(); show('quiz'); renderQuiz(); }
+  else if (r === 'missed') { const ids = s.ids.filter(id => s.resp[id] && s.resp[id].done && !s.resp[id].ok); startSet({kind:'missed', title:'Retry: ' + s.title, sub:`${ids.length} questions you missed in this set`, ids}); }
+  else if (r === 'again') startSet({kind:s.kind, key:s.key, title:s.title, sub:s.sub, ids:s.kind==='exam'||s.kind==='mixed' ? shuffle(s.ids) : s.ids.slice(), mode:s.mode, limit:s.limit});
+  else if (r === 'home') goHome();
+});
+
+/* ---------- notes ---------- */
+function md(src){
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>');
+  let out = '', list = false, para = [];
+  const flush = () => { if (para.length) { out += '<p>' + inline(para.join(' ')) + '</p>'; para = []; } };
+  const endList = () => { if (list) { out += '</ul>'; list = false; } };
+  String(src||'').split('\n').forEach(raw => {
+    const l = raw.trim();
+    if (!l) { flush(); endList(); return; }
+    if (/^#{1,4}\s/.test(l)) { flush(); endList(); out += '<h3>' + inline(l.replace(/^#+\s/,'')) + '</h3>'; return; }
+    if (/^[-*]\s/.test(l)) { flush(); if (!list) { out += '<ul>'; list = true; } out += '<li>' + inline(l.slice(2)) + '</li>'; return; }
+    endList(); para.push(l);
+  });
+  flush(); endList();
+  return out;
+}
+function openNote(i){
+  if (!NOTES.length) return;
+  curNote = Math.max(0, Math.min(i, NOTES.length - 1));
+  const n = NOTES[curNote];
+  let h = `<div class="wrap note-view"><div class="eyebrow">Review notes · ${curNote+1} of ${NOTES.length}</div><h1>${esc(n.title)}</h1><article class="card note-card"><div class="note-body">${md(n.body)}</div><div class="note-foot">`;
+  const ts = (n.terms||[]).filter(t => TERM_Q[t]);
+  if (ts.length) h += `<div class="chips"><b>Now test yourself</b>${ts.map(t => `<button class="chip" data-term="${esc(t)}">${esc(t)} (${TERM_Q[t].length})</button>`).join('')}</div>`;
+  if ((n.src||[]).length) h += `<div><b>Sources</b><ul class="srcs">${n.src.map(x => `<li><span class="f">${esc(x.file)}, ${esc(x.loc)}</span><q>${esc(x.quote)}</q></li>`).join('')}</ul></div>`;
+  h += `</div></article><div class="note-nav"><button class="btn" data-nn="${curNote-1}" ${curNote===0?'disabled':''}>← Previous note</button><span class="spacer"></span><button class="btn primary" data-nn="${curNote+1}" ${curNote===NOTES.length-1?'disabled':''}>Next note →</button></div></div>`;
+  $('#view-notes').innerHTML = h;
+  current = null; show('notes');
+}
+$('#view-notes').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.nn != null) openNote(+b.dataset.nn);
+  else if (b.dataset.term) startTerm(b.dataset.term);
+});
+
+/* ---------- home ---------- */
+function goHome(){ current = null; stopTimer(); renderHome(); show('home'); }
+function renderHome(){
+  const att = Object.keys(S.hist).filter(id => BYID[id]), right = att.filter(id => S.hist[id].last).length;
+  const secure = ALL_TERMS.filter(t => stat(TERM_Q[t]).st === 'good').length;
+  const missedIds = att.filter(id => !S.hist[id].last), flagged = Object.keys(S.flags).filter(id => BYID[id]);
+  const due = dueIds(), sw = sureWrongIds(), s = S.session, d = daysLeft();
+  const dateTxt = EXAM_T ? new Date(EXAM_T).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'}) : '';
+  let h = `<div class="wrap"><section class="hero"><div class="eyebrow">${esc(M.course || '')}${M.course ? ' · ' : ''}${esc(M.exam || 'Exam')}${dateTxt ? ' · ' + esc(dateTxt) : ''}</div>`;
+  h += `<h1>Exam review <em>by practice</em></h1>`;
+  h += `<p class="lede">${Q.length} questions across ${ALL_TERMS.length} review-guide terms${NOTES.length ? `, with ${NOTES.length} review notes` : ''}. Answer first, then read why. Every answer cites the passage in your course materials it comes from.</p>`;
+  const st = (k, v, sub, p) => `<div class="card stat"><div class="k">${k}</div><div class="v">${v}${sub?` <small>${sub}</small>`:''}</div><div class="bar"><i style="width:${Math.max(0, Math.min(100, p))}%"></i></div></div>`;
+  h += `<div class="stats">` + st('Questions attempted', att.length, '/ ' + Q.length, 100*att.length/Math.max(1,Q.length)) +
+    st('Correct on last try', att.length ? Math.round(100*right/att.length) + '%' : '—', '', att.length ? 100*right/att.length : 0) +
+    st('Terms secure (≥80%)', secure, '/ ' + ALL_TERMS.length, 100*secure/Math.max(1,ALL_TERMS.length)) +
+    (d != null && d >= 0 ? st('Days to the exam', d, d === 1 ? 'day' : 'days', 100 - Math.min(100, d*7)) : st('Due for review', due.length, '', Math.min(100, due.length*4))) + `</div></section>`;
+
+  h += `<div class="sec-h"><h2>Start practising</h2><p>Your progress is saved in this browser.</p></div><div class="starts">`;
+  if (s && !(s.mode==='exam' ? s.submitted : s.ended)) {
+    const n = s.ids.filter(id => s.resp[id] && (s.mode==='exam' ? anyAnswer(BYID[id], s.resp[id].sel) : s.resp[id].done)).length;
+    h += `<button class="start featured" data-h="resume"><span class="ic">${ICON.play}</span><span><b>Continue: ${esc(s.title)}</b><br><span>${n} of ${s.ids.length} answered · question ${s.idx+1}</span></span><span class="go">Resume →</span></button>`;
+  } else if (due.length) {
+    h += `<button class="start featured" data-h="due"><span class="ic">${ICON.cal}</span><span><b>${due.length} question${due.length>1?'s':''} due for review</b><br><span>Mistakes, guesses and hinted answers come back on a spaced schedule that ends before the exam. Confident mistakes come first.</span></span><span class="go">Review →</span></button>`;
+  } else {
+    h += `<button class="start featured" data-h="first"><span class="ic">${ICON.play}</span><span><b>Start with the first term</b><br><span>Work through the review guide term by term, or pick any term below.</span></span><span class="go">Begin →</span></button>`;
+  }
+  h += `<button class="start" data-h="mixed"><span class="ic">${ICON.shuffle}</span><b>Mixed practice</b><span>20 random questions from the whole scope, with instant feedback.</span></button>`;
+  h += `<button class="start" data-h="weak"><span class="ic">${ICON.target}</span><b>Weak spots</b><span>Unseen and missed questions from your weakest terms.</span></button>`;
+  const opts = [...new Set([20, Math.min(MOCK.questions || 40, Q.length)])].filter(n => n <= Q.length);
+  h += `<div class="start exam-cfg"><span class="ic">${ICON.clock}</span><b>Mock exam</b><span>The exam's mix of question types, balanced across terms. No feedback until you submit.</span>`;
+  h += `<div class="row"><div class="seg" role="group" aria-label="Number of questions">${opts.map(n => `<button data-n="${n}" aria-pressed="${S.examN===n}">${n}</button>`).join('')}</div>`;
+  h += `<label class="check"><input type="checkbox" id="timedChk" ${S.examTimed?'checked':''}> Timed</label></div><button class="btn primary small" data-h="exam" style="margin-top:8px">Start mock exam</button></div>`;
+  if (PAST_IDS.length) h += `<button class="start" data-h="past"><span class="ic">${ICON.paper}</span><b>Past-paper mistakes <small style="color:var(--muted)">(${PAST_IDS.length})</small></b><span>The questions you got wrong before, each followed by new questions on the same idea.</span></button>`;
+  if (sw.length) h += `<button class="start" data-h="sure"><span class="ic">${ICON.alert}</span><b>Confident mistakes <small style="color:var(--muted)">(${sw.length})</small></b><span>Questions you were sure about and got wrong.</span></button>`;
+  if (due.length && s && !(s.mode==='exam' ? s.submitted : s.ended)) h += `<button class="start" data-h="due"><span class="ic">${ICON.cal}</span><b>Review due <small style="color:var(--muted)">(${due.length})</small></b><span>Spaced review of mistakes, guesses and hinted answers.</span></button>`;
+  h += `<button class="start" data-h="missed"><span class="ic">${ICON.redo}</span><b>Missed <small style="color:var(--muted)">(${missedIds.length})</small></b><span>Everything you got wrong on your last attempt.</span></button>`;
+  h += `<button class="start" data-h="flagged"><span class="ic">${ICON.flag}</span><b>Flagged <small style="color:var(--muted)">(${flagged.length})</small></b><span>Questions you marked to come back to.</span></button>`;
+  if (NOTES.length) h += `<button class="start" data-h="notes"><span class="ic">${ICON.book}</span><b>Review notes</b><span>${NOTES.length} notes. Read one, then test yourself on its terms.</span></button>`;
+  h += `</div><div class="settings"><label class="check"><input type="checkbox" id="confChk" ${S.askConf?'checked':''}> Ask how sure I am before checking</label></div>`;
+
+  const cal = S.cal, any = CONF.some(([k]) => cal[k] && cal[k].n);
+  if (any) {
+    h += `<div class="sec-h"><h2>Do you know what you know?</h2><p>How often you were right at each level of confidence.</p></div><div class="cal">`;
+    CONF.forEach(([k,l]) => { const c = cal[k] || {n:0,c:0}, p = c.n ? Math.round(100*c.c/c.n) : 0; h += `<div class="card stat"><div class="k">When “${l.toLowerCase()}”</div><div class="v">${c.n ? p + '%' : '—'} <small>${c.n ? c.c + ' / ' + c.n + ' right' : 'no answers yet'}</small></div><div class="bar"><i style="width:${p}%"></i></div></div>`; });
+    const sure = cal.sure || {n:0,c:0};
+    h += `</div><p class="cal-note">${sure.n >= 5 && sure.c/sure.n < 0.85 ? 'When you feel sure you are right less often than it feels. Slow down on those questions and check the confident mistakes.' : 'Ideally “sure” is close to 100% and “guess” is much lower. The gap shows how well you can judge your own knowledge.'}</p>`;
+  }
+
+  h += `<div class="sec-h"><h2>Review-guide terms</h2><div class="legend">${['none','weak','mid','good'].map(k => `<span><span class="dot st-${k}"></span>${ST_LABEL[k]}</span>`).join('')}</div></div>`;
+  GROUPS.forEach(g => {
+    h += `<div class="group"><h3>${esc(g.name)} <small>${g.terms.length} term${g.terms.length>1?'s':''}</small></h3><div class="tiles">`;
+    g.terms.forEach(t => { const x = stat(TERM_Q[t]); h += `<button class="tile st-${x.st}" data-term="${esc(t)}"><span class="dot st-${x.st}"></span><span class="t">${esc(t)}</span><span class="pbar"><i style="width:${x.pct}%"></i></span><span class="m"><span>${x.total} questions</span><span>${x.seen ? x.right + '/' + x.total + ' correct' : 'not started'}</span></span></button>`; });
+    h += `</div></div>`;
+  });
+  if (THEMES.length) {
+    h += `<div class="sec-h"><h2>Themes</h2><p>Questions that cut across several terms.</p></div><div class="themes">`;
+    THEMES.forEach(t => { const x = stat(THEME_Q[t]); h += `<button class="tile st-${x.st}" data-theme-q="${esc(t)}"><span class="dot st-${x.st}"></span><span class="t">${esc(t)}</span><span class="m"><span>${x.total} questions</span><span>${x.seen ? x.right + '/' + x.total : '—'}</span></span></button>`; });
+    h += `</div>`;
+  }
+  const nPast = Q.filter(q => q.origin === 'past').length;
+  h += `<section class="card about"><h2>About these questions</h2>`;
+  if (M.about) h += `<p>${esc(M.about)}</p>`;
+  h += `<ul><li>Every question cites a passage in the course materials, and a script confirmed that each quoted passage appears word for word on the cited page or slide.</li>`;
+  h += `<li>Every answer key was checked “blind”: a second AI agent answered each question from the materials without seeing the key. Questions where it disagreed, or found two defensible answers, were rewritten (at most twice) or removed.</li>`;
+  if (nPast) h += `<li>${nPast} question${nPast>1?'s are':' is'} taken from past papers you got wrong, with the instructor's key.</li>`;
+  if (M.lecture_only) h += `<li>Only material covered in lectures is examined here.</li>`;
+  h += `<li>Built ${esc(M.built || '')} with Claude (Anthropic) for personal study. Checked is not infallible: if something here disagrees with your course materials, trust the materials.</li></ul>`;
+  if ((M.sources||[]).length) h += `<details class="srcs-all"><summary>Materials used (${M.sources.length})</summary><ul>${M.sources.map(f => `<li>${esc(f)}</li>`).join('')}</ul></details>`;
+  h += `<div class="foot-actions"><button class="btn small" data-h="reset">Reset all progress</button></div></section></div>`;
+  $('#view-home').innerHTML = h;
+}
+$('#view-home').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.term) { startTerm(b.dataset.term); return; }
+  if (b.dataset.themeQ) { startTheme(b.dataset.themeQ); return; }
+  if (b.dataset.n) { S.examN = +b.dataset.n; save(); renderHome(); return; }
+  const a = b.dataset.h;
+  if (a === 'resume') { const s = sess(); current = {kind:s.kind, key:s.key}; show('quiz'); renderQuiz(); startTimer(); }
+  else if (a === 'first') { if (ALL_TERMS.length) startTerm(ALL_TERMS[0]); else startMixed(20); }
+  else if (a === 'mixed') startMixed(20);
+  else if (a === 'weak') startWeak();
+  else if (a === 'due') startDue();
+  else if (a === 'exam') startExam();
+  else if (a === 'past') startPast();
+  else if (a === 'sure') startList('sure', 'Confident mistakes', sureWrongIds(), 'Questions you mark “sure” and get wrong collect here.');
+  else if (a === 'missed') startList('missed', 'Missed questions', Q.map(q=>q.id).filter(id => S.hist[id] && !S.hist[id].last), 'Questions you get wrong will collect here.');
+  else if (a === 'flagged') startList('flagged', 'Flagged questions', Q.map(q=>q.id).filter(id => S.flags[id]), 'Use the flag button on any question to save it for later.');
+  else if (a === 'notes') openNote(curNote || 0);
+  else if (a === 'reset') modal('Reset all progress?', 'This clears your answer history, review schedule, flags and current set in this browser. It cannot be undone.', [
+    {label:'Cancel', act:()=>{}}, {label:'Reset', primary:true, act:()=>{ S = blank(); save(); goHome(); }}]);
+});
+$('#view-home').addEventListener('change', e => {
+  if (e.target.id === 'timedChk') { S.examTimed = e.target.checked; save(); }
+  if (e.target.id === 'confChk') { S.askConf = e.target.checked; save(); }
+});
+
+/* ---------- modal ---------- */
+function modal(title, text, buttons){
+  const m = $('#modal');
+  m.innerHTML = `<div class="card box" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h2 id="mTitle">${esc(title)}</h2><p>${esc(text)}</p><div class="acts">${buttons.map((b,i) => `<button class="btn${b.primary?' primary':''}" data-m="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
+  m.classList.add('open');
+  m.onclick = e => { const b = e.target.closest('[data-m]'); if (b) { closeModal(); buttons[+b.dataset.m].act(); } else if (e.target === m) closeModal(); };
+  const p = m.querySelector('.btn.primary') || m.querySelector('.btn'); if (p) p.focus();
+}
+function closeModal(){ $('#modal').classList.remove('open'); }
+function notice(t, x){ modal(t, x, [{label:'OK', primary:true, act:()=>{}}]); }
+
+/* ---------- test hook (used by scripts/test_app.py; changes nothing for the student) ---------- */
+window.EXAM_APP = {
+  grade, keyOf, optsOf,
+  keySel: q => q.type === 'ma' ? q.a.slice() : q.type === 'dd' ? q.blanks.map(b => b.a) : q.type === 'num' ? String(q.a) : keyOf(q),
+  start: ids => startSet({kind:'mixed', title:'Test', sub:'', ids}),
+  go: i => go(i), home: () => goHome(), view: () => view,
+  attempted: () => Object.keys(S.hist).length
+};
+
+/* ---------- boot ---------- */
+goHome();
+})();
+
+</script>
+</body>
+</html>

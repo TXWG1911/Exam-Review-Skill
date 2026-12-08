@@ -1,0 +1,40 @@
+{
+  "_help": "Settings form. Fill what you can find in the materials; ask the student only for what is missing. Paths are relative to this file. Delete _help keys if you like; the scripts ignore them.",
+  "course": "COURSE 101",
+  "exam": "Midterm 2",
+  "exam_date": "2026-12-10",
+  "language": "en-GB",
+  "ai_policy": {
+    "_help": "Step 0. Quote the syllabus or Canvas line that allows (or forbids) AI study aids. If AI is not allowed for this, stop.",
+    "allows_ai_study_materials": true,
+    "evidence": "Syllabus p.4: '...'",
+    "checked_on": "2026-12-03"
+  },
+  "question_types": {
+    "_help": "Share of each type in the exam, in percent. mc = multiple choice, ma = choose all that apply, tf = true/false, dd = matching, num = numerical. Leave out types the exam does not use.",
+    "mc": 60,
+    "ma": 10,
+    "tf": 15,
+    "dd": 15
+  },
+  "mock_exam": {
+    "_help": "Length of the real exam, used for the timed mock exam.",
+    "questions": 50,
+    "minutes": 75
+  },
+  "past_papers": ["past/Quiz1.jpg", "past/Quiz2.pdf"],
+  "scope": {
+    "_help": "review_guide sets the scope. lecture_only: every question must cite at least one lecture file. exclude: topics the student does not want.",
+    "review_guide": "materials/ReviewGuide.docx",
+    "lecture_only": false,
+    "exclude": []
+  },
+  "materials": [
+    {"path": "materials/lectures", "kind": "lecture"},
+    {"path": "materials/readings", "kind": "reading"}
+  ],
+  "min_questions_per_term": 5,
+  "variants_per_missed": 3,
+  "about": "",
+  "output": "COURSE101_Midterm2_Practice.html"
+}

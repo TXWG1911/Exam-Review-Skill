@@ -1,0 +1,23 @@
+{
+  "course": "POL 101 (demo)",
+  "exam": "Unit test",
+  "exam_date": "2026-12-15",
+  "language": "en-GB",
+  "ai_policy": {
+    "allows_ai_study_materials": true,
+    "evidence": "Demo course: invented materials, no policy applies.",
+    "checked_on": "2026-12-03"
+  },
+  "question_types": {"mc": 50, "ma": 15, "tf": 20, "dd": 15},
+  "mock_exam": {"questions": 10, "minutes": 15},
+  "past_papers": ["past/Quiz1_transcribed.md"],
+  "scope": {"review_guide": "materials/ReviewGuide.md", "lecture_only": false, "exclude": []},
+  "materials": [
+    {"path": "materials/lectures", "kind": "lecture"},
+    {"path": "materials/readings", "kind": "reading"}
+  ],
+  "min_questions_per_term": 2,
+  "variants_per_missed": 2,
+  "about": "A demonstration built from three short, invented teaching texts about the policy cycle.",
+  "output": "Demo_Practice.html"
+}
