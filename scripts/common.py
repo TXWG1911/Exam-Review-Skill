@@ -13,7 +13,9 @@ BANK = "bank.json"
 NOTES = "notes.json"
 REJECTED = "rejected.json"
 CACHE = os.path.join(".cache", "sources")
-TYPES = ("mc", "ma", "tf", "dd", "num")
+TYPES = ("mc", "ma", "tf", "dd", "num", "sa")
+FLAGS = ("ambiguous", "unsupported", "meta", "flawed")
+VERSION = "2.0"  # recorded in reports and in the built page, so a project's results can be traced to the scripts that made them
 
 
 def die(msg, code=2):
@@ -66,15 +68,37 @@ def clean(s):
     return s
 
 
+def _fold(s):
+    """NFKC, typographic quotes and dashes made plain, case folded, accents removed.
+    Letters of every script are kept (Greek, Cyrillic, Chinese...), so non-English
+    materials can be checked too."""
+    s = clean(s).casefold()
+    s = unicodedata.normalize("NFKD", s)
+    return "".join(c for c in s if not unicodedata.combining(c))
+
+
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]")
+
+
 def alnum(s):
-    """Letters and digits only, lower case. Makes quote matching immune to
-    line breaks, hyphenation, spacing and punctuation differences in PDF text,
-    while still requiring the same words in the same order."""
-    return re.sub(r"[^0-9a-z]", "", clean(s).lower())
+    """Letters and digits only (any script), lower case, accents removed. Makes quote
+    matching immune to line breaks, hyphenation, spacing and punctuation differences in
+    PDF text, while still requiring the same words in the same order."""
+    return re.sub(r"[\W_]", "", _fold(s))
 
 
 def words(s):
-    return re.findall(r"[0-9a-z]+", clean(s).lower())
+    """Words of a text. In Chinese, Japanese and Korean each character counts as a word,
+    since those scripts do not separate words with spaces."""
+    out = []
+    for w in re.findall(r"[^\W_]+", _fold(s)):
+        if _CJK.search(w):
+            out.extend(_CJK.findall(w))
+            rest = _CJK.sub(" ", w).split()
+            out.extend(rest)
+        else:
+            out.append(w)
+    return out
 
 
 def quote_segments(quote):
@@ -188,14 +212,19 @@ def check_src(sources, src):
     key = resolve_file(sources, f)
     if not key:
         return False, f"cited file '{f}' is not among the extracted materials", None
-    if re.search(r"\[(?!\s*\.\.\.\s*\])[^\]]*\]", clean(quote)):
-        return False, "quote contains an editorial [bracket]; quote verbatim and use ... to skip text", key
     if len(words(quote)) < 4:
         return False, "quote is too short to check (use at least 4 words)", key
     meta = sources[key]
     units = units_for(meta, loc)
     if not units:
         return False, f"locator '{loc}' does not exist in {f} (it has {meta['units'][0]['loc']} to {meta['units'][-1]['loc']})", key
+    brackets = [b for b in re.findall(r"\[([^\]]*)\]", clean(quote)) if not re.fullmatch(r"\s*\.\.\.\s*", b)]
+    if brackets:
+        # A bracket is fine only if the source itself prints it, e.g. a slide quoting "[A]ll real democracy".
+        printed = [u for u in units if all(re.sub(r"\s+", "", "[" + b + "]") in re.sub(r"\s+", "", clean(u["text"])) for b in brackets)]
+        if not printed:
+            return False, "quote contains an editorial [bracket] that is not in the source; quote verbatim and use ... to skip text", key
+        units = printed
     if any(find_quote(u["text"], quote) for u in units):
         return True, "", key
     elsewhere = [u["loc"] for u in meta["units"] if find_quote(u["text"], quote)]
@@ -219,14 +248,38 @@ def answer_text(q):
             return " | ".join(str(b["opts"][b["a"]]) for b in q["blanks"])
         if t == "num":
             return str(q["a"])
+        if t == "sa":
+            return str(q["a"])
     except (KeyError, IndexError, TypeError):
         return ""
     return ""
 
 
-def content_hash(q):
-    keep = {k: q.get(k) for k in ("type", "q", "opts", "a", "blanks", "tol")}
+GRADED = ("type", "q", "opts", "a", "blanks", "tol")
+GRADED_IF_PRESENT = ("points", "match", "unit")
+
+
+def _h(keep):
     return hashlib.sha1(json.dumps(keep, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def content_hash(q):
+    """Fingerprint of everything that decides what counts as right: stem, options, key,
+    rows, tolerance, unit, short-answer points. Hints, explanations, sources and tags are
+    left out, so polishing them does not undo verification."""
+    keep = {k: q.get(k) for k in GRADED}
+    keep.update({k: q[k] for k in GRADED_IF_PRESENT if k in q})
+    return _h(keep)
+
+
+def legacy_hashes(q):
+    """Earlier forms of content_hash, so banks verified with older copies of the scripts
+    can be migrated instead of re-checked: (1) without 'unit'; (2) a project variant that
+    always serialised points and match, as null when absent."""
+    one = {k: q.get(k) for k in GRADED}
+    one.update({k: q[k] for k in ("points", "match") if k in q})
+    two = {k: q.get(k) for k in GRADED + ("points", "match")}
+    return {_h(one), _h(two)} - {content_hash(q)}
 
 
 def stem_text(q):

@@ -4,9 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>POL 101 (demo) Unit test · Practice</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,450;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F2F3F5; --surface:#FFFFFF; --surface-2:#F7F8FA; --ink:#121820; --ink-2:#36404C; --muted:#68727E;
@@ -17,8 +14,9 @@
   --shadow:0 1px 2px rgba(18,24,32,.05),0 6px 20px rgba(18,24,32,.05);
   --feat-a:#0F5E63; --feat-b:#0A4448; --feat-ink:#FFFFFF;
   --radius:12px;
-  --serif:"Newsreader",Georgia,"Times New Roman",serif;
-  --sans:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  /* fonts already on the device only: the page makes no network requests */
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
@@ -80,7 +78,7 @@ h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
 .side-item.active{background:var(--accent-tint);color:var(--accent-2);font-weight:600}
 .side-item .n{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--none)}
-.dot.st-weak{background:var(--bad)} .dot.st-mid{background:var(--warn)} .dot.st-good{background:var(--ok)}
+.dot.st-seen{background:var(--none)} .dot.st-mine{background:var(--bad)}
 .dot.st-none{background:transparent;border:1.5px solid var(--none)}
 .scrim{display:none}
 
@@ -148,8 +146,18 @@ button.start:hover{border-color:var(--accent);transform:translateY(-1px)}
 .tile .t{font-size:13.5px;font-weight:600;line-height:1.3;padding-right:14px}
 .tile .m{margin-top:auto;display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tile .pbar{height:4px;border-radius:4px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
-.tile .pbar i{display:block;height:100%;background:var(--none)}
-.tile.st-weak .pbar i{background:var(--bad)} .tile.st-mid .pbar i{background:var(--warn)} .tile.st-good .pbar i{background:var(--ok)}
+.tile .pbar i{display:block;height:100%;background:var(--accent)}
+/* review-guide term tiles: the tile opens the term; the star is the student's own weak-spot mark */
+.ttile{padding:0}
+.ttile .tgo{flex:1;display:flex;flex-direction:column;gap:7px;padding:11px 12px 12px;min-height:84px;width:100%;height:100%;text-align:left;border:0;background:none;border-radius:10px;color:inherit;font:inherit}
+.ttile .t{padding-right:30px}
+.ttile.mine{border-color:var(--bad);background:var(--bad-tint)}
+.wk{position:absolute;top:5px;right:5px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:none;color:var(--muted);font-size:18px;line-height:1}
+.wk:hover{background:var(--surface-2);color:var(--ink)}
+.wk[aria-pressed="true"]{color:var(--bad)}
+.wkcell{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 9px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.wkcell[aria-pressed="true"]{color:var(--bad);border-color:var(--bad);background:var(--bad-tint)}
+.legend .star{color:var(--bad);font-size:14px}
 .tile .dot{position:absolute;top:13px;right:11px}
 .themes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .themes .tile{min-height:0;flex-direction:row;align-items:center;gap:12px}
@@ -188,6 +196,15 @@ button.start:hover{border-color:var(--accent);transform:translateY(-1px)}
 .flagbtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--muted)}
 .flagbtn svg{width:14px;height:14px}
 .flagbtn[aria-pressed="true"]{color:var(--warn);border-color:var(--warn);background:var(--warn-tint)}
+.flagbtn.dropbtn{margin-left:6px;font-weight:500}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}
+.tile.empty{opacity:.7;border-style:dashed}
+.tile.empty .tgo{cursor:default}
+.dropnote{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:var(--shadow)}
+.dropnote[hidden]{display:none}
+.dropnote .btn{background:transparent;color:var(--bg);border-color:var(--bg)}
+.flagbtn.wkq{margin-left:auto} .flagbtn.wkq + .flagbtn{margin-left:6px}
+.flagbtn.wkq[aria-pressed="true"]{color:var(--bad);border-color:var(--bad);background:var(--bad-tint)}
 .stem{font-family:var(--serif);font-size:calc(var(--read,16px)*1.3125);line-height:1.48;margin:0 0 18px;white-space:pre-line;font-weight:450}
 .instr{font-size:calc(var(--read,16px)*0.8125);color:var(--muted);margin:-8px 0 14px}
 .opts{display:flex;flex-direction:column;gap:9px}
@@ -237,6 +254,34 @@ button.start:hover{border-color:var(--accent);transform:translateY(-1px)}
 .fb-block h3 svg{width:15px;height:15px}
 .fb-block p{margin:0;font-family:var(--serif);font-size:calc(var(--read,16px)*1.0625);line-height:1.62;color:var(--ink)}
 .fb-block.know{background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px}
+details.fb-block.know summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2)}
+details.fb-block.know summary::-webkit-details-marker{display:none}
+details.fb-block.know summary svg{width:15px;height:15px}
+details.fb-block.know summary .tw{margin-left:auto;font-size:11px;letter-spacing:.02em;text-transform:none;font-weight:600;color:var(--muted)}
+details.fb-block.know[open] summary{margin-bottom:8px}
+.sa-box{display:flex;flex-direction:column;gap:8px}
+.sa-box label{font-size:13px;font-weight:700;color:var(--muted)}
+.sa-box textarea{width:100%;min-height:110px;resize:vertical;padding:12px 14px;border-radius:11px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink);font:inherit;font-size:calc(var(--read,16px)*1);line-height:1.5}
+.sa-box textarea:disabled{opacity:.85}
+.sa-model{margin-top:14px;padding:14px 16px;border-radius:11px;border:1.5px solid var(--ok);background:var(--ok-tint)}
+.sa-model h3{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);margin:0 0 6px}
+.sa-model p{margin:0 0 8px;font-family:var(--serif);font-size:calc(var(--read,16px)*1.0625);line-height:1.6;color:var(--ink)}
+.sa-model ul{margin:0;padding-left:20px;font-size:calc(var(--read,16px)*0.9375);line-height:1.5}
+.sa-self{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sa-self span{font-weight:700;font-size:14px;margin-right:4px}
+.sa-self button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.sa-self button[aria-pressed="true"]:disabled{opacity:1}
+.tscroll{overflow-x:auto;margin:10px 0 14px;-webkit-overflow-scrolling:touch}
+.ntable{border-collapse:collapse;width:100%;font-size:calc(var(--read,16px)*0.875);line-height:1.45}
+.ntable th,.ntable td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;overflow-wrap:break-word;word-break:normal}
+.ntable th{background:var(--surface-2);font-weight:700}
+/* a table too wide for the screen: one card per row (set by fitTables) */
+.ntable.stack,.ntable.stack tbody,.ntable.stack tr,.ntable.stack td{display:block;width:auto}
+.ntable.stack thead{display:none}
+.ntable.stack tr{border:1px solid var(--line);border-radius:8px;padding:8px 11px;margin:0 0 8px}
+.ntable.stack td{border:0;padding:2px 0;overflow-wrap:anywhere}
+.ntable.stack td::before{content:attr(data-label);display:block;font-family:var(--sans);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.ntable.stack td:first-child::before{margin-top:0}
 .fb-block.know h3{color:var(--accent-2)}
 .fb-foot{margin-top:16px;display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--muted)}
 .fb-foot .src b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-right:6px;color:var(--ink-2)}
@@ -276,6 +321,9 @@ button.start:hover{border-color:var(--accent);transform:translateY(-1px)}
 .modal h2{font-family:var(--serif);font-size:22px;font-weight:500;margin-bottom:6px}
 .modal p{margin:0 0 16px;color:var(--ink-2)}
 .modal .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.modal .box.wide{max-width:780px;max-height:92vh;display:flex;flex-direction:column}
+.modal textarea.report{width:100%;flex:1;min-height:240px;height:52vh;resize:vertical;margin:4px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.modal .copied{align-self:center;margin-right:auto;color:var(--ok);font-weight:600;font-size:14px}
 
 .empty{padding:30px;text-align:center;color:var(--muted)}
 
@@ -300,6 +348,8 @@ button.start:hover{border-color:var(--accent);transform:translateY(-1px)}
   .themes{grid-template-columns:1fr}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .tile{min-height:0;padding:9px 10px 10px;gap:6px}
+  .ttile{padding:0}
+  .ttile .tgo{min-height:0;padding:9px 10px 10px;gap:6px}
   .tile .t{font-size:13px}
   .tile .m{font-size:11px;flex-direction:column;gap:1px}
   .opt{flex-wrap:wrap}
@@ -384,6 +434,25 @@ details.srcs-all ul{margin:6px 0;padding-left:20px;font-size:13px}
 .stem,.opt-text,.instr,.dd-row label,.dd-fix,.verdict,.fb-block p,.hintbox,.callout,.srcs q,.srcs .f,.note-body,.note-view h1,.qlist .qt,.start span,.hero p.lede,.chip{overflow-wrap:anywhere}
 .dd-row select{max-width:100%}
 .opt-text{min-width:0}
+
+/* results "By term" table: status pill on one line; on a phone each row becomes a two-line card so nothing is clipped */
+.rtable .chip{white-space:nowrap}
+@media (max-width:760px){
+  .rtable,.rtable tbody{display:block}
+  .rtable thead{display:none}
+  .rtable tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:11px 14px;border-bottom:1px solid var(--line)}
+  .rtable tr:last-child{border-bottom:0}
+  .rtable td{padding:0;border:0;min-width:0}
+  .rtable td:nth-child(1){grid-area:1/1;overflow-wrap:anywhere}
+  .rtable td:nth-child(3){grid-area:1/2;text-align:right}
+  .rtable td:nth-child(3)::before{content:"Score ";color:var(--muted);font-size:12px}
+  .rtable td:nth-child(4){grid-area:2/1}
+  .rtable td:nth-child(5){grid-area:2/2}
+  .sa-self > span{flex-basis:100%}
+  .ntable th,.ntable td{padding:6px 7px}
+}
+.qnav .qnav-note{margin-left:auto;color:var(--muted);font-size:14px;text-align:right}
+details.fb-block.know[open] summary .tw-o,details.fb-block.know:not([open]) summary .tw-c{display:none}
 </style>
 </head>
 <body>
@@ -407,45 +476,53 @@ details.srcs-all ul{margin:6px 0;padding-left:20px;font-size:13px}
 </div>
 <div class="textpop" id="textPop" role="group" aria-label="Font size" hidden><span>Font size</span><div class="seg"><button id="fsDown" aria-label="Smaller font">A−</button><button id="fsVal" aria-label="Reset font size" title="Reset to 16 px">16 px</button><button id="fsUp" aria-label="Larger font">A+</button></div></div>
 <div class="modal" id="modal"></div>
+<div class="dropnote" id="dropNote" role="status" aria-live="polite" hidden></div>
 <script>
-window.EXAM = {"meta":{"course":"POL 101 (demo)","exam":"Unit test","exam_date":"2026-12-15","built":"2026-12-04","preview":false,"lang":"en-GB","lecture_only":false,"sources":["materials/lectures/Week1_PolicyCycle.pdf","materials/lectures/Week2_Implementation.pptx","materials/readings/Reading_MultipleStreams.md"],"about":"A demonstration built from three short, invented teaching texts about the policy cycle."},"mock":{"questions":10,"minutes":15,"mix":{"mc":50,"ma":15,"tf":20,"dd":15}},"groups":[{"name":"Stages of the policy cycle","terms":["Policy cycle","Agenda setting","Policy formulation"]},{"name":"After the decision","terms":["Top-down vs bottom-up implementation","Process vs outcome evaluation"]},{"name":"Theories of the policy process","terms":["Multiple streams framework"]}],"themes":["How tidy is policy making?"],"questions":[{"id":"cyc-01","type":"mc","q":"Which statement about the policy cycle matches how the course presents the model?","opts":["It sets out the fixed order in which governments are required to act.","It starts with evaluation and works back towards agenda setting.","It covers agenda setting and formulation but leaves implementation out.","It simplifies reality: in practice its stages overlap, repeat or get skipped."],"a":3,"hint":"Is the cycle a description of what must happen, or a tool for thinking about what happens?","exp":"The course calls the cycle a simplification: its stages help analysis, but in practice they overlap, repeat and are sometimes skipped. It is not a rule that governments must follow. It starts with agenda setting, not evaluation, and implementation is one of its five stages.","know":"The five stages are agenda setting, policy formulation, decision making, implementation and evaluation.","terms":["Policy cycle"],"themes":["How tidy is policy making?"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.1","quote":"The model is a simplification: in practice the stages overlap, repeat and are sometimes skipped altogether."}],"origin":"new"},{"id":"cyc-02","type":"dd","q":"Match each activity to the stage of the policy cycle it belongs to.","blanks":[{"label":"A ministry compares a tax with a subsidy for reducing car use.","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":1},{"label":"Local offices start processing applications under a new scheme.","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":2},{"label":"Researchers measure whether air quality improved after a new rule.","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":3}],"hint":"Ask of each row: is someone choosing between options, delivering a decision, or judging results?","exp":"Comparing a tax with a subsidy is formulation, because options for addressing a problem are developed and compared. Processing applications is implementation, the delivery of a decision. Measuring what changed after a rule is evaluation, and more precisely an outcome evaluation.","know":"Evaluation findings can feed back into agenda setting, which is why the model is drawn as a cycle.","terms":["Policy cycle","Process vs outcome evaluation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Policy formulation is the stage in which options for addressing a problem are developed and compared."},{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 3","quote":"an outcome evaluation measures what changed as a result of it"}],"origin":"new"},{"id":"agd-01","type":"mc","q":"After a bridge collapses, a long-ignored infrastructure problem suddenly receives intense government attention. Which concept best describes the collapse?","opts":["A focusing event","A policy tool","An outcome evaluation","A street-level bureaucrat"],"a":0,"hint":"The collapse is sudden and draws attention to a problem.","exp":"A focusing event, such as a disaster or a crisis, can move an issue onto the agenda very quickly. A policy tool is a means of addressing a problem, an outcome evaluation measures results, and a street-level bureaucrat delivers policy.","know":"Problems that lack a clear indicator or a sudden event tend to stay off the agenda.","terms":["Agenda setting"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.2","quote":"A focusing event, such as a disaster or a crisis, can move an issue onto the agenda very quickly."}],"origin":"new"},{"id":"agd-02","type":"tf","q":"True or false: a problem that affects many people can still stay off the government's agenda if it lacks a clear indicator or a sudden event that draws attention to it.","a":true,"hint":"Agenda setting is about selection among many possible problems.","exp":"True. Agenda setting is the process by which only some problems, out of the many that could be addressed, receive serious attention. Problems without a clear indicator or a sudden event tend to stay off the agenda, however many people they affect.","know":"Attention is scarce, so getting onto the agenda is itself a political achievement.","terms":["Agenda setting"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.2","quote":"Problems that lack a clear indicator or a sudden event tend to stay off the agenda."}],"origin":"new"},{"id":"for-01","type":"ma","q":"Which of the following are policy tools a government could choose during policy formulation? Choose all that apply.","opts":["Regulation","Taxes and subsidies","A focusing event","Information campaigns","A policy window"],"a":[0,1,3],"hint":"A tool is something the government itself can use to change behaviour.","exp":"Regulation, taxes and subsidies, and information campaigns are policy tools, as is direct public provision. A focusing event is something that happens and draws attention to a problem, and a policy window is an opportunity for change; neither is a tool the government applies.","know":"Choosing a tool involves trade-offs between effectiveness, cost and political acceptability.","terms":["Policy formulation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Common policy tools include regulation, taxes and subsidies, direct public provision and information campaigns."}],"origin":"new"},{"id":"for-02","type":"mc","q":"A city wants to cut traffic and is choosing between a congestion charge and free public transport. According to the course, what does choosing between such tools involve?","opts":["Waiting for a focusing event to show which of the tools will work","Leaving the choice to street-level bureaucrats during implementation","Weighing each tool's effectiveness against its cost and acceptability","Running an outcome evaluation before either tool has been introduced"],"a":2,"hint":"Think about what differs between the two options apart from whether they cut traffic.","exp":"Choosing a policy tool is part of formulation and involves trade-offs between effectiveness, cost and political acceptability. A focusing event puts a problem on the agenda; it does not choose the tool. Street-level discretion belongs to implementation, after the decision. An outcome evaluation measures what changed after a policy, so it cannot come first.","know":"Policy formulation is where options are developed and compared.","terms":["Policy formulation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Choosing a tool involves trade-offs between effectiveness, cost and political acceptability."}],"origin":"new"},{"id":"imp-01","type":"mc","q":"A researcher studies a housing policy by interviewing the caseworkers who decide, case by case, how to apply it. Which approach to implementation is this?","opts":["Top-down, because it judges the policy against central intentions","Bottom-up, because it starts from the people who deliver the policy and their discretion","Agenda setting, because it concerns attention","An outcome evaluation, because it measures results"],"a":1,"hint":"Where does the researcher start: at the centre or at the front line?","exp":"Bottom-up approaches start from the street-level bureaucrats who deliver a policy and the discretion they exercise, which is exactly what interviewing caseworkers does. A top-down study would start from central policy makers' decision and ask whether it was carried out as intended.","know":"Caseworkers, teachers and police officers are classic street-level bureaucrats.","terms":["Top-down vs bottom-up implementation"],"src":[{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 2","quote":"Bottom-up approaches start from the street-level bureaucrats who deliver a policy and the discretion they exercise."}],"origin":"new"},{"id":"imp-02","type":"tf","q":"True or false: a top-down approach to implementation asks how far a central decision was carried out as intended.","a":true,"hint":"Think about where a top-down study begins.","exp":"True. Top-down approaches start from the decision of central policy makers and measure delivery against what was intended.","know":"The bottom-up approach instead starts from front-line staff and the discretion they exercise.","terms":["Top-down vs bottom-up implementation"],"src":[{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 2","quote":"Top-down approaches start from the decision of central policy makers and ask how far it was carried out as intended."}],"origin":"new"},{"id":"eva-01","type":"mc","q":"An evaluation of a school meals scheme checks whether meals reached the eligible pupils on time and how staff organised delivery. What kind of evaluation is it?","opts":["An outcome evaluation","Agenda setting","A process evaluation","Policy formulation"],"a":2,"hint":"Is it asking how the scheme was delivered, or what changed because of it?","exp":"A process evaluation examines how a policy was delivered, which is what this study does. An outcome evaluation would measure what changed as a result, for example pupils' health or attendance.","know":"Evaluation asks whether a policy achieved its objectives.","terms":["Process vs outcome evaluation"],"src":[{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 3","quote":"A process evaluation examines how a policy was delivered"}],"origin":"new"},{"id":"mss-01","type":"ma","q":"Which are the three streams in Kingdon's multiple streams framework? Choose all that apply.","opts":["The problem stream","The policy stream","The politics stream","The implementation stream","The evaluation stream"],"a":[0,1,2],"hint":"One stream is about conditions, one about proposals, one about public mood and elections.","exp":"The framework names the problem, policy and politics streams. Implementation and evaluation are stages of the policy cycle, a different model.","know":"The streams are described as largely independent of each other.","terms":["Multiple streams framework"],"src":[{"file":"materials/readings/Reading_MultipleStreams.md","loc":"all","quote":"three largely independent streams in policy making: the problem stream, the policy stream and the politics stream"}],"origin":"new"},{"id":"mss-02","type":"mc","q":"In the multiple streams framework, what does a policy entrepreneur do?","opts":["Measures what changed after a policy was put into effect","Delivers a policy and decides how to apply it case by case","Votes in the elections that form part of the politics stream","Links a preferred solution to a problem while a window is open"],"a":3,"hint":"The framework's key verb for this actor is 'couple'.","exp":"Policy entrepreneurs invest time and resources to couple, or link, a preferred solution to a problem while a policy window is open. Measuring change is outcome evaluation, applying a policy case by case is what street-level bureaucrats do, and voters are part of the politics stream rather than entrepreneurs.","know":"A policy window opens when the three streams come together, often only for a short time.","terms":["Multiple streams framework"],"src":[{"file":"materials/readings/Reading_MultipleStreams.md","loc":"all","quote":"Policy entrepreneurs are actors who invest time and resources to couple a preferred solution to a problem while the window is open."}],"origin":"new"},{"id":"thm-01","type":"tf","q":"True or false: compared with the policy cycle, the multiple streams framework puts more weight on timing and chance.","a":true,"hint":"Which model talks about windows that open only briefly?","exp":"True. The multiple streams framework stresses timing and chance more than the orderly sequence of the policy cycle.","know":"Both models are simplifications; they answer different questions about how policy is made.","terms":["Multiple streams framework","Policy cycle"],"themes":["How tidy is policy making?"],"src":[{"file":"materials/readings/Reading_MultipleStreams.md","loc":"all","quote":"The framework stresses timing and chance more than the orderly sequence of the policy cycle."}],"origin":"new"},{"id":"past-q1-02","type":"mc","q":"Which stage of the policy cycle involves developing and comparing options for addressing a problem?","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":1,"exp":"Policy formulation is the stage in which options for addressing a problem are developed and compared. Agenda setting comes before it: it decides which problems get attention at all.","know":"You answered Agenda setting on the quiz. The difference: agenda setting picks the problem; formulation designs the response.","terms":["Policy formulation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Policy formulation is the stage in which options for addressing a problem are developed and compared."}],"origin":"past","of":"past-q1-02","past":{"paper":"past/Quiz1_transcribed.md","loc":"Q2"}},{"id":"var-q1-02a","type":"mc","q":"A government already accepts that youth unemployment needs action. Officials are now drafting three possible schemes and comparing their costs. Which stage has the process reached?","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":1,"hint":"The problem is already on the agenda. What are officials doing with it?","exp":"The problem is already on the agenda, so agenda setting is over. Drafting and comparing schemes is policy formulation. Implementation would begin once a scheme is chosen and delivered, and evaluation would judge its results.","know":"The trap is the same as in the quiz: attention to a problem (agenda) is not the same as designing a response (formulation).","terms":["Policy formulation","Agenda setting"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Policy formulation is the stage in which options for addressing a problem are developed and compared."}],"origin":"variant","of":"past-q1-02"},{"id":"var-q1-02b","type":"tf","q":"True or false: deciding which problems receive serious attention from government is part of policy formulation.","a":false,"hint":"Which stage is about attention, and which about options?","exp":"False. Deciding which problems receive serious attention is agenda setting. Formulation comes after: it develops and compares options for a problem already on the agenda.","know":"Keep the order clear: agenda setting, then formulation, then decision making.","terms":["Agenda setting","Policy formulation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.2","quote":"come to receive serious attention from government"}],"origin":"variant","of":"past-q1-02"}],"notes":[{"id":"n-cycle","title":"The policy cycle and its stages","terms":["Policy cycle","Agenda setting","Policy formulation"],"body":"The **policy cycle** breaks policy making into five stages: agenda setting, policy formulation, decision making, implementation and evaluation.\n\n### Agenda setting\nOnly some problems, out of the many that could be addressed, receive serious attention. A **focusing event** (a disaster or crisis) can push an issue onto the agenda quickly.\n\n### Policy formulation\nOptions are developed and compared. Tools include:\n- regulation\n- taxes and subsidies\n- direct public provision\n- information campaigns\n\nChoosing a tool is a trade-off between effectiveness, cost and political acceptability.\n\n### Watch out\nThe cycle is a *simplification*: stages overlap, repeat and are sometimes skipped.","src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.1","quote":"The policy cycle divides public policy making into a sequence of stages"},{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.2","quote":"A focusing event, such as a disaster or a crisis, can move an issue onto the agenda very quickly."}]},{"id":"n-after","title":"Implementation and evaluation","terms":["Top-down vs bottom-up implementation","Process vs outcome evaluation"],"body":"**Top-down** studies start from the central decision and ask whether it was carried out as intended. **Bottom-up** studies start from street-level bureaucrats and the discretion they exercise.\n\n**Process evaluation** looks at how a policy was delivered; **outcome evaluation** measures what changed because of it. Findings can feed back into agenda setting, which is why the model is a cycle.","src":[{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 2","quote":"Bottom-up approaches start from the street-level bureaucrats who deliver a policy and the discretion they exercise."},{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 3","quote":"Evaluation findings can feed back into agenda setting"}]},{"id":"n-mss","title":"The multiple streams framework","terms":["Multiple streams framework"],"body":"Kingdon's framework has three largely independent streams: **problems**, **policies** and **politics**. When they come together a **policy window** opens, often briefly, and **policy entrepreneurs** try to couple their preferred solution to the problem.\n\nUnlike the tidy cycle, the framework stresses timing and chance.","src":[{"file":"materials/readings/Reading_MultipleStreams.md","loc":"all","quote":"A policy window opens when the three streams come together, often only for a short time."}]}]};
+window.EXAM = {"meta":{"course":"POL 101 (demo)","exam":"Unit test","exam_date":"2026-12-15","exam_time":"09:00","scripts":"2.0","built":"2026-12-10","preview":false,"lang":"en-GB","lecture_only":false,"sources":["materials/lectures/Week1_PolicyCycle.pdf","materials/lectures/Week2_Implementation.pptx","materials/readings/Reading_MultipleStreams.md"],"about":"A demonstration built from three short, invented teaching texts about the policy cycle."},"mock":{"questions":10,"minutes":15,"mix":{"mc":50,"ma":15,"tf":20,"dd":15}},"groups":[{"name":"Stages of the policy cycle","terms":["Policy cycle","Agenda setting","Policy formulation"]},{"name":"After the decision","terms":["Top-down vs bottom-up implementation","Process vs outcome evaluation"]},{"name":"Theories of the policy process","terms":["Multiple streams framework"]}],"themes":["How tidy is policy making?"],"questions":[{"id":"cyc-01","type":"mc","q":"Which statement about the policy cycle matches how the course presents the model?","opts":["It sets out the fixed order in which governments are required to act.","It starts with evaluation and works back towards agenda setting.","It covers agenda setting and formulation but leaves implementation out.","It simplifies reality: in practice its stages overlap, repeat or get skipped."],"a":3,"hint":"Is the cycle a description of what must happen, or a tool for thinking about what happens?","exp":"The course calls the cycle a simplification: its stages help analysis, but in practice they overlap, repeat and are sometimes skipped. It is not a rule that governments must follow. It starts with agenda setting, not evaluation, and implementation is one of its five stages.","know":"The five stages are agenda setting, policy formulation, decision making, implementation and evaluation.","terms":["Policy cycle"],"themes":["How tidy is policy making?"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.1","quote":"The model is a simplification: in practice the stages overlap, repeat and are sometimes skipped altogether."}],"origin":"new"},{"id":"cyc-02","type":"dd","q":"Match each activity to the stage of the policy cycle it belongs to.","blanks":[{"label":"A ministry compares a tax with a subsidy for reducing car use.","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":1},{"label":"Local offices start processing applications under a new scheme.","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":2},{"label":"Researchers measure whether air quality improved after a new rule.","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":3}],"hint":"Ask of each row: is someone choosing between options, delivering a decision, or judging results?","exp":"Comparing a tax with a subsidy is formulation, because options for addressing a problem are developed and compared. Processing applications is implementation, the delivery of a decision. Measuring what changed after a rule is evaluation, and more precisely an outcome evaluation.","know":"Evaluation findings can feed back into agenda setting, which is why the model is drawn as a cycle.","terms":["Policy cycle","Process vs outcome evaluation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Policy formulation is the stage in which options for addressing a problem are developed and compared."},{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 3","quote":"an outcome evaluation measures what changed as a result of it"}],"origin":"new"},{"id":"agd-01","type":"mc","q":"After a bridge collapses, a long-ignored infrastructure problem suddenly receives intense government attention. Which concept best describes the collapse?","opts":["A focusing event","A policy tool","An outcome evaluation","A street-level bureaucrat"],"a":0,"hint":"The collapse is sudden and draws attention to a problem.","exp":"A focusing event, such as a disaster or a crisis, can move an issue onto the agenda very quickly. A policy tool is a means of addressing a problem, an outcome evaluation measures results, and a street-level bureaucrat delivers policy.","know":"Problems that lack a clear indicator or a sudden event tend to stay off the agenda.","terms":["Agenda setting"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.2","quote":"A focusing event, such as a disaster or a crisis, can move an issue onto the agenda very quickly."}],"origin":"new"},{"id":"agd-02","type":"tf","q":"True or false: a problem that affects many people can still stay off the government's agenda if it lacks a clear indicator or a sudden event that draws attention to it.","a":true,"hint":"Agenda setting is about selection among many possible problems.","exp":"True. Agenda setting is the process by which only some problems, out of the many that could be addressed, receive serious attention. Problems without a clear indicator or a sudden event tend to stay off the agenda, however many people they affect.","know":"Attention is scarce, so getting onto the agenda is itself a political achievement.","terms":["Agenda setting"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.2","quote":"Problems that lack a clear indicator or a sudden event tend to stay off the agenda."}],"origin":"new"},{"id":"for-01","type":"ma","q":"Which of the following are policy tools a government could choose during policy formulation? Choose all that apply.","opts":["Regulation","Taxes and subsidies","A focusing event","Information campaigns","A policy window"],"a":[0,1,3],"hint":"A tool is something the government itself can use to change behaviour.","exp":"Regulation, taxes and subsidies, and information campaigns are policy tools, as is direct public provision. A focusing event is something that happens and draws attention to a problem, and a policy window is an opportunity for change; neither is a tool the government applies.","know":"Choosing a tool involves trade-offs between effectiveness, cost and political acceptability.","terms":["Policy formulation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Common policy tools include regulation, taxes and subsidies, direct public provision and information campaigns."}],"origin":"new"},{"id":"for-02","type":"mc","q":"A city wants to cut traffic and is choosing between a congestion charge and free public transport. According to the course, what does choosing between such tools involve?","opts":["Waiting for a focusing event to show which of the tools will work","Leaving the choice to street-level bureaucrats during implementation","Weighing each tool's effectiveness against its cost and acceptability","Running an outcome evaluation before either tool has been introduced"],"a":2,"hint":"Think about what differs between the two options apart from whether they cut traffic.","exp":"Choosing a policy tool is part of formulation and involves trade-offs between effectiveness, cost and political acceptability. A focusing event puts a problem on the agenda; it does not choose the tool. Street-level discretion belongs to implementation, after the decision. An outcome evaluation measures what changed after a policy, so it cannot come first.","know":"Policy formulation is where options are developed and compared.","terms":["Policy formulation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Choosing a tool involves trade-offs between effectiveness, cost and political acceptability."}],"origin":"new"},{"id":"imp-01","type":"mc","q":"A researcher studies a housing policy by interviewing the caseworkers who decide, case by case, how to apply it. Which approach to implementation is this?","opts":["Top-down, because it judges the policy against central intentions","Bottom-up, because it starts from the people who deliver the policy and their discretion","Agenda setting, because it concerns attention","An outcome evaluation, because it measures results"],"a":1,"hint":"Where does the researcher start: at the centre or at the front line?","exp":"Bottom-up approaches start from the street-level bureaucrats who deliver a policy and the discretion they exercise, which is exactly what interviewing caseworkers does. A top-down study would start from central policy makers' decision and ask whether it was carried out as intended.","know":"Caseworkers, teachers and police officers are classic street-level bureaucrats.","terms":["Top-down vs bottom-up implementation"],"src":[{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 2","quote":"Bottom-up approaches start from the street-level bureaucrats who deliver a policy and the discretion they exercise."}],"origin":"new"},{"id":"imp-02","type":"tf","q":"True or false: a top-down approach to implementation asks how far a central decision was carried out as intended.","a":true,"hint":"Think about where a top-down study begins.","exp":"True. Top-down approaches start from the decision of central policy makers and measure delivery against what was intended.","know":"The bottom-up approach instead starts from front-line staff and the discretion they exercise.","terms":["Top-down vs bottom-up implementation"],"src":[{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 2","quote":"Top-down approaches start from the decision of central policy makers and ask how far it was carried out as intended."}],"origin":"new"},{"id":"eva-01","type":"mc","q":"An evaluation of a school meals scheme checks whether meals reached the eligible pupils on time and how staff organised delivery. What kind of evaluation is it?","opts":["An outcome evaluation","Agenda setting","A process evaluation","Policy formulation"],"a":2,"hint":"Is it asking how the scheme was delivered, or what changed because of it?","exp":"A process evaluation examines how a policy was delivered, which is what this study does. An outcome evaluation would measure what changed as a result, for example pupils' health or attendance.","know":"Evaluation asks whether a policy achieved its objectives.","terms":["Process vs outcome evaluation"],"src":[{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 3","quote":"A process evaluation examines how a policy was delivered"}],"origin":"new"},{"id":"mss-01","type":"ma","q":"Which are the three streams in Kingdon's multiple streams framework? Choose all that apply.","opts":["The problem stream","The policy stream","The politics stream","The implementation stream","The evaluation stream"],"a":[0,1,2],"hint":"One stream is about conditions, one about proposals, one about public mood and elections.","exp":"The framework names the problem, policy and politics streams. Implementation and evaluation are stages of the policy cycle, a different model.","know":"The streams are described as largely independent of each other.","terms":["Multiple streams framework"],"src":[{"file":"materials/readings/Reading_MultipleStreams.md","loc":"all","quote":"three largely independent streams in policy making: the problem stream, the policy stream and the politics stream"}],"origin":"new","rd":1},{"id":"mss-02","type":"mc","q":"In the multiple streams framework, what does a policy entrepreneur do?","opts":["Measures what changed after a policy was put into effect","Delivers a policy and decides how to apply it case by case","Votes in the elections that form part of the politics stream","Links a preferred solution to a problem while a window is open"],"a":3,"hint":"The framework's key verb for this actor is 'couple'.","exp":"Policy entrepreneurs invest time and resources to couple, or link, a preferred solution to a problem while a policy window is open. Measuring change is outcome evaluation, applying a policy case by case is what street-level bureaucrats do, and voters are part of the politics stream rather than entrepreneurs.","know":"A policy window opens when the three streams come together, often only for a short time.","terms":["Multiple streams framework"],"src":[{"file":"materials/readings/Reading_MultipleStreams.md","loc":"all","quote":"Policy entrepreneurs are actors who invest time and resources to couple a preferred solution to a problem while the window is open."}],"origin":"new","rd":1},{"id":"thm-01","type":"tf","q":"True or false: compared with the policy cycle, the multiple streams framework puts more weight on timing and chance.","a":true,"hint":"Which model talks about windows that open only briefly?","exp":"True. The multiple streams framework stresses timing and chance more than the orderly sequence of the policy cycle.","know":"Both models are simplifications; they answer different questions about how policy is made.","terms":["Multiple streams framework","Policy cycle"],"themes":["How tidy is policy making?"],"src":[{"file":"materials/readings/Reading_MultipleStreams.md","loc":"all","quote":"The framework stresses timing and chance more than the orderly sequence of the policy cycle."}],"origin":"new","rd":1},{"id":"past-q1-02","type":"mc","q":"Which stage of the policy cycle involves developing and comparing options for addressing a problem?","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":1,"exp":"Policy formulation is the stage in which options for addressing a problem are developed and compared. Agenda setting comes before it: it decides which problems get attention at all.","know":"You answered Agenda setting on the quiz. The difference: agenda setting picks the problem; formulation designs the response.","terms":["Policy formulation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Policy formulation is the stage in which options for addressing a problem are developed and compared."}],"origin":"past","of":"past-q1-02","past":{"paper":"past/Quiz1_transcribed.md","loc":"Q2"}},{"id":"var-q1-02a","type":"mc","q":"A government already accepts that youth unemployment needs action. Officials are now drafting three possible schemes and comparing their costs. Which stage has the process reached?","opts":["Agenda setting","Policy formulation","Implementation","Evaluation"],"a":1,"hint":"The problem is already on the agenda. What are officials doing with it?","exp":"The problem is already on the agenda, so agenda setting is over. Drafting and comparing schemes is policy formulation. Implementation would begin once a scheme is chosen and delivered, and evaluation would judge its results.","know":"The trap is the same as in the quiz: attention to a problem (agenda) is not the same as designing a response (formulation).","terms":["Policy formulation","Agenda setting"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.3","quote":"Policy formulation is the stage in which options for addressing a problem are developed and compared."}],"origin":"variant","of":"past-q1-02"},{"id":"var-q1-02b","type":"tf","q":"True or false: deciding which problems receive serious attention from government is part of policy formulation.","a":false,"hint":"Which stage is about attention, and which about options?","exp":"False. Deciding which problems receive serious attention is agenda setting. Formulation comes after: it develops and compares options for a problem already on the agenda.","know":"Keep the order clear: agenda setting, then formulation, then decision making.","terms":["Agenda setting","Policy formulation"],"src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.2","quote":"come to receive serious attention from government"}],"origin":"variant","of":"past-q1-02"}],"notes":[{"id":"n-cycle","title":"The policy cycle and its stages","terms":["Policy cycle","Agenda setting","Policy formulation"],"body":"The **policy cycle** breaks policy making into five stages: agenda setting, policy formulation, decision making, implementation and evaluation.\n\n### Agenda setting\nOnly some problems, out of the many that could be addressed, receive serious attention. A **focusing event** (a disaster or crisis) can push an issue onto the agenda quickly.\n\n### Policy formulation\nOptions are developed and compared. Tools include:\n- regulation\n- taxes and subsidies\n- direct public provision\n- information campaigns\n\nChoosing a tool is a trade-off between effectiveness, cost and political acceptability.\n\n### Watch out\nThe cycle is a *simplification*: stages overlap, repeat and are sometimes skipped.","src":[{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.1","quote":"The policy cycle divides public policy making into a sequence of stages"},{"file":"materials/lectures/Week1_PolicyCycle.pdf","loc":"p.2","quote":"A focusing event, such as a disaster or a crisis, can move an issue onto the agenda very quickly."}]},{"id":"n-after","title":"Implementation and evaluation","terms":["Top-down vs bottom-up implementation","Process vs outcome evaluation"],"body":"**Top-down** studies start from the central decision and ask whether it was carried out as intended. **Bottom-up** studies start from street-level bureaucrats and the discretion they exercise.\n\n**Process evaluation** looks at how a policy was delivered; **outcome evaluation** measures what changed because of it. Findings can feed back into agenda setting, which is why the model is a cycle.","src":[{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 2","quote":"Bottom-up approaches start from the street-level bureaucrats who deliver a policy and the discretion they exercise."},{"file":"materials/lectures/Week2_Implementation.pptx","loc":"slide 3","quote":"Evaluation findings can feed back into agenda setting"}]},{"id":"n-mss","title":"The multiple streams framework","terms":["Multiple streams framework"],"body":"Kingdon's framework has three largely independent streams: **problems**, **policies** and **politics**. When they come together a **policy window** opens, often briefly, and **policy entrepreneurs** try to couple their preferred solution to the problem.\n\nUnlike the tidy cycle, the framework stresses timing and chance.","src":[{"file":"materials/readings/Reading_MultipleStreams.md","loc":"all","quote":"A policy window opens when the three streams come together, often only for a short time."}]}]};
 </script>
 <script>
 (function(){
 'use strict';
 const E = window.EXAM || {meta:{}, mock:{}, groups:[], themes:[], questions:[], notes:[]};
-const M = E.meta || {}, MOCK = E.mock || {}, Q = E.questions || [], NOTES = E.notes || [];
-const BYID = {}; Q.forEach(q => { BYID[q.id] = q; });
+const M = E.meta || {}, MOCK = E.mock || {}, ALLQ = E.questions || [], NOTES = E.notes || [];
+const BYID = {}; ALLQ.forEach(q => { BYID[q.id] = q; });
+/* Q, TERM_Q, THEME_Q and PAST_IDS hold only live questions: index() rebuilds them without the ones the student dropped */
+let Q = ALLQ.slice(), PAST_IDS = [];
 const GROUPS = E.groups || [], THEMES = E.themes || [];
 const ALL_TERMS = GROUPS.flatMap(g => g.terms);
 const TERM_Q = {}, THEME_Q = {}, NOTE_OF = {};
-ALL_TERMS.forEach(t => TERM_Q[t] = []);
-THEMES.forEach(t => THEME_Q[t] = []);
-Q.forEach(q => {
-  (q.terms||[]).forEach(t => { if (TERM_Q[t]) TERM_Q[t].push(q.id); });
-  (q.themes||[]).forEach(t => { if (THEME_Q[t]) THEME_Q[t].push(q.id); });
-});
-ALL_TERMS.forEach(t => {
-  TERM_Q[t] = TERM_Q[t].map((id,i)=>({id,i,p:BYID[id].terms.indexOf(t)===0?0:1})).sort((a,b)=>a.p-b.p||a.i-b.i).map(o=>o.id);
-});
 NOTES.forEach((n,i) => (n.terms||[]).forEach(t => { if (!(t in NOTE_OF)) NOTE_OF[t] = i; }));
-const PAST_IDS = (() => {
+function index(){
+  const gone = (S && S.dropped) || {};
+  Q = ALLQ.filter(q => !gone[q.id]);
+  ALL_TERMS.forEach(t => TERM_Q[t] = []);
+  THEMES.forEach(t => THEME_Q[t] = []);
+  Q.forEach(q => {
+    (q.terms||[]).forEach(t => { if (TERM_Q[t]) TERM_Q[t].push(q.id); });
+    (q.themes||[]).forEach(t => { if (THEME_Q[t]) THEME_Q[t].push(q.id); });
+  });
+  ALL_TERMS.forEach(t => {
+    TERM_Q[t] = TERM_Q[t].map((id,i)=>({id,i,p:BYID[id].terms.indexOf(t)===0?0:1})).sort((a,b)=>a.p-b.p||a.i-b.i).map(o=>o.id);
+  });
   const orig = Q.filter(q => q.origin === 'past'), out = [];
   orig.forEach(p => { out.push(p.id); Q.filter(v => v.origin === 'variant' && v.of === p.of).forEach(v => out.push(v.id)); });
   Q.filter(v => v.origin === 'variant' && !out.includes(v.id)).forEach(v => out.push(v.id));
-  return out;
-})();
+  PAST_IDS = out;
+}
 const DAY = 864e5;
-const EXAM_T = M.exam_date ? new Date(M.exam_date + 'T09:00:00').getTime() : null;
+const EXAM_T = M.exam_date ? new Date(M.exam_date + 'T' + (/^\d\d:\d\d$/.test(M.exam_time || '') ? M.exam_time : '09:00') + ':00').getTime() : null;
+const CUTOFF = EXAM_T ? EXAM_T - DAY/2 : null;   // last review: the evening before a morning exam
 const daysLeft = () => EXAM_T ? Math.ceil((EXAM_T - Date.now()) / DAY) : null;
 
 /* ---------- storage ---------- */
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const KEY = 'exam-practice:' + slug((M.course||'') + '-' + (M.exam||'exam'));
-const blank = () => ({hist:{}, flags:{}, session:null, examN:Math.min(MOCK.questions||40, Q.length), examTimed:true, askConf:true,
+const blank = () => ({hist:{}, flags:{}, weak:{}, dropped:{}, session:null, examN:Math.min(MOCK.questions||40, ALLQ.length), examTimed:true, askConf:true,
   cal:{sure:{n:0,c:0}, unsure:{n:0,c:0}, guess:{n:0,c:0}}});
 let S = blank();
 try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && typeof o === 'object') S = Object.assign(blank(), o); } } catch(e) {}
+index();
+const live = id => !!BYID[id] && !(S.dropped && S.dropped[id]);
 if (S.session && (!Array.isArray(S.session.ids) || !S.session.ids.every(id => BYID[id]))) S.session = null;
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
 
@@ -454,9 +531,11 @@ const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 const LET = 'ABCDEFGHIJ';
-const TYPE_LABEL = {mc:'Multiple choice', ma:'Choose all that apply', tf:'True / False', dd:'Matching', num:'Numerical answer'};
+const TYPE_LABEL = {mc:'Multiple choice', ma:'Choose all that apply', tf:'True / False', dd:'Matching', num:'Numerical answer', sa:'Short answer'};
 const CONF = [['sure','Sure'],['unsure','Unsure'],['guess','Guess']];
 const ICON = {
+  clip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
   flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h12l-2 4 2 4H4"/></svg>',
   bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
   book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
@@ -472,10 +551,14 @@ const ICON = {
 
 function optsOf(q){ return q.type === 'tf' ? ['True','False'] : q.opts; }
 function keyOf(q){ return q.type === 'tf' ? (q.a ? 0 : 1) : q.a; }
-function emptySel(q){ return q.type === 'ma' ? [] : q.type === 'dd' ? q.blanks.map(()=>-1) : q.type === 'num' ? '' : null; }
+function emptySel(q){ return q.type === 'ma' ? [] : q.type === 'dd' ? q.blanks.map(()=>-1) : q.type === 'num' ? '' : q.type === 'sa' ? {text:'', self:null} : null; }
+const saText = sel => !!(sel && typeof sel.text === 'string' && sel.text.trim().length);
+/* a short answer whose model answer is already on screen: hint, "I don't know" and confidence no longer apply */
+const saShown = (q, r) => q.type === 'sa' && !!(r && r.shown);
 const numOk = v => v !== '' && v != null && Number.isFinite(parseFloat(String(v).replace(',', '.')));
 function hasAnswer(q, sel){
   if (sel == null) return false;
+  if (q.type === 'sa') return saText(sel);
   if (q.type === 'ma') return sel.length > 0;
   if (q.type === 'dd') return sel.every(v => v >= 0);
   if (q.type === 'num') return numOk(sel);
@@ -483,12 +566,14 @@ function hasAnswer(q, sel){
 }
 function anyAnswer(q, sel){
   if (sel == null) return false;
+  if (q.type === 'sa') return saText(sel) || !!(sel && sel.self);
   if (q.type === 'ma') return sel.length > 0;
   if (q.type === 'dd') return sel.some(v => v >= 0);
   if (q.type === 'num') return numOk(sel);
   return true;
 }
 function grade(q, sel){
+  if (q.type === 'sa') return !!(sel && sel.self === 'got');
   if (!anyAnswer(q, sel)) return false;
   if (q.type === 'mc' || q.type === 'tf') return sel === keyOf(q);
   if (q.type === 'ma') return q.a.slice().sort().join() === sel.slice().sort().join();
@@ -496,25 +581,43 @@ function grade(q, sel){
   if (q.type === 'num') return Math.abs(parseFloat(String(sel).replace(',', '.')) - q.a) <= (q.tol || 0) + 1e-9;
   return false;
 }
+function dispPos(q, i){ const o = orderOf(q); const p = o.indexOf(i); return p < 0 ? i : p; }
 function answerText(q){
-  if (q.type === 'mc') return LET[q.a] + '. ' + q.opts[q.a];
+  if (q.type === 'sa') return q.a;
+  if (q.type === 'mc') return LET[dispPos(q, q.a)] + '. ' + q.opts[q.a];
   if (q.type === 'tf') return q.a ? 'True' : 'False';
-  if (q.type === 'ma') return q.a.slice().sort((x,y)=>x-y).map(i => LET[i]).join(', ');
+  if (q.type === 'ma') return q.a.map(i => dispPos(q, i)).sort((x,y)=>x-y).map(p => LET[p]).join(', ');
   if (q.type === 'num') return String(q.a) + (q.unit ? ' ' + q.unit : '') + (q.tol ? ' (±' + q.tol + ' accepted)' : '');
   return '';
 }
 
 /* ---------- memory and review schedule ----------
-   Wrong or "don't know": back to box 0, due now.
-   Right: up one box (due after 1, 3 or 7 days), but a guess or a hinted answer is not promoted.
-   Nothing is scheduled later than half a day before the exam, so every item gets a last review. */
-function schedule(h, ok, conf, hinted){
-  const now = Date.now();
-  if (!ok) { h.box = 0; h.due = now; return; }
-  const weak = conf === 'guess' || hinted;
-  h.box = weak ? Math.max(1, h.box || 0) : Math.min(3, (h.box || 0) + 1);
-  let due = now + [0, 1, 3, 7][h.box] * DAY;
-  if (EXAM_T && now < EXAM_T - DAY/2 && due > EXAM_T - DAY/2) due = EXAM_T - DAY/2;
+   A "secure" answer is right, without a hint, and rated sure (or not rated, if the student turned rating off).
+   It counts once per calendar day: the first such day sends the question back after 1 day, the second after 3 days,
+   and the third retires it from review. Answering again on the same day changes nothing.
+   Wrong or "don't know": due now, and the count starts again. Right but guessed, unsure or hinted: back tomorrow,
+   no step up. Nothing is scheduled after the cutoff (half a day before the exam): a later date becomes the cutoff,
+   and after the cutoff anything not secure stays due. */
+const dayStart = (t, n=0) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime(); };
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); };
+function schedule(h, ok, conf, hinted, now=Date.now()){
+  h.days = Array.isArray(h.days) ? h.days : [];
+  h.done = false;
+  if (!ok) { h.days = []; h.box = 0; h.due = now; return; }
+  const secure = !hinted && (conf === 'sure' || !conf);
+  let due;
+  if (secure) {
+    const today = dayKey(now);
+    if (h.days.includes(today)) { if (h.due != null && h.due > now) return; }   // counted already today
+    else h.days.push(today);
+    h.box = Math.min(3, h.days.length);
+    if (h.box >= 3) { h.due = null; h.done = true; return; }                  // learned: leaves review
+    due = dayStart(now, h.box === 1 ? 1 : 3);
+  } else {
+    h.box = Math.min(3, h.days.length);
+    due = dayStart(now, 1);
+  }
+  if (CUTOFF && due > CUTOFF) due = now < CUTOFF ? CUTOFF : (secure ? null : now);
   h.due = due;
 }
 function record(id, ok, r){
@@ -522,20 +625,32 @@ function record(id, ok, r){
   h.n++; if (ok) h.c++; h.last = ok; h.t = Date.now();
   h.conf = r && r.conf || null; h.dk = !!(r && r.dk); h.hint = !!(r && r.hint);
   schedule(h, ok, h.conf, h.hint);
-  if (h.conf && S.cal[h.conf]) { S.cal[h.conf].n++; if (ok) S.cal[h.conf].c++; }
+  if (h.conf) { h.cal = h.cal || {}; const c = h.cal[h.conf] = h.cal[h.conf] || [0,0]; c[0]++; if (ok) c[1]++; }
   S.hist[id] = h;
 }
-const dueIds = () => Object.keys(S.hist).filter(id => BYID[id] && S.hist[id].due != null && S.hist[id].due <= Date.now());
-const sureWrongIds = () => Object.keys(S.hist).filter(id => BYID[id] && S.hist[id].conf === 'sure' && !S.hist[id].last);
+/* confidence counts over the questions still in play: a dropped question's answers leave them too */
+function calNow(){
+  const out = {sure:{n:0,c:0}, unsure:{n:0,c:0}, guess:{n:0,c:0}};
+  const ids = Object.keys(S.hist).filter(id => S.hist[id].cal);
+  if (!ids.length) return S.cal || out;   // progress saved by an older version of the page
+  ids.filter(live).forEach(id => Object.entries(S.hist[id].cal).forEach(([k,[n,c]]) => { if (out[k]) { out[k].n += n; out[k].c += c; } }));
+  return out;
+}
+const dueIds = () => Object.keys(S.hist).filter(id => live(id) && S.hist[id].due != null && S.hist[id].due <= Date.now());
+const sureWrongIds = () => Object.keys(S.hist).filter(id => live(id) && S.hist[id].conf === 'sure' && !S.hist[id].last);
 function stat(ids){
   let seen = 0, right = 0;
   ids.forEach(id => { const h = S.hist[id]; if (h) { seen++; if (h.last) right++; } });
   const total = ids.length;
-  let st = 'none';
-  if (seen) { if (right/total >= 0.8) st = 'good'; else if (right/seen < 0.5) st = 'weak'; else st = 'mid'; }
-  return {seen, right, total, st, pct: total ? Math.round(100*right/total) : 0};
+  return {seen, right, total, st: seen ? 'seen' : 'none', pct: total ? Math.round(100*right/total) : 0};
 }
-const ST_LABEL = {none:'Not started', weak:'Needs work', mid:'In progress', good:'Secure'};
+/* Weak spots are marked by the student, never inferred from scores: a few attempts are a poor and quickly outdated guide. */
+const isWeak = t => !!(S.weak && S.weak[t]);
+const weakTerms = () => ALL_TERMS.filter(isWeak);
+function toggleWeak(t){ if (!t || !TERM_Q[t]) return; S.weak = S.weak || {}; if (S.weak[t]) delete S.weak[t]; else S.weak[t] = Date.now(); save(); }
+const scoreTxt = x => x.seen ? `${x.right}/${x.seen} right on last try` : 'not started';
+const dotCls = t => isWeak(t) ? 'mine' : stat(TERM_Q[t] || []).st;
+const mainTerm = q => (q.terms || []).find(t => TERM_Q[t]);
 
 /* ---------- theme ---------- */
 const THEME_KEY = 'exam-practice-theme';
@@ -559,6 +674,7 @@ function applyFs(){
   $('#fsVal').textContent = fs + ' px';
   $('#fsDown').disabled = fs <= FS_STEPS[0];
   $('#fsUp').disabled = fs >= FS_STEPS[FS_STEPS.length-1];
+  fitTables();
 }
 function setFs(v){ fs = v; try { localStorage.setItem(FS_KEY, String(fs)); } catch(e) {} applyFs(); }
 function stepFs(d){ const i = FS_STEPS.indexOf(fs); setFs(FS_STEPS[Math.max(0, Math.min(FS_STEPS.length-1, (i < 0 ? 2 : i) + d))]); }
@@ -591,7 +707,7 @@ function show(v){
   window.scrollTo(0, 0);
 }
 function renderTop(){
-  const ids = Object.keys(S.hist).filter(id => BYID[id]);
+  const ids = Object.keys(S.hist).filter(live);
   const right = ids.filter(id => S.hist[id].last).length;
   const d = daysLeft();
   $('#topStats').innerHTML =
@@ -622,7 +738,7 @@ function renderSidebar(){
     h += `<div class="side-h">${esc(g.name)}</div><ul class="side-list">`;
     ts.forEach(t => {
       const s = stat(TERM_Q[t]);
-      h += `<li><button class="side-item${act('term',t)}" data-term="${esc(t)}" title="${ST_LABEL[s.st]}: ${s.right}/${s.total} correct"><span class="dot st-${s.st}"></span><span>${esc(t)}</span><span class="n">${s.total}</span></button></li>`;
+      h += `<li><button class="side-item${act('term',t)}" data-term="${esc(t)}" title="${isWeak(t) ? 'Marked weak by you · ' : ''}${scoreTxt(s)}"><span class="dot st-${dotCls(t)}"></span><span>${esc(t)}</span><span class="n">${s.total}</span></button></li>`;
     });
     h += '</ul>';
   });
@@ -651,34 +767,43 @@ $('#brandBtn').addEventListener('click', () => goHome());
 
 /* ---------- starting sets ---------- */
 function startSet(o){
+  if (!o.ids || !o.ids.length) { notice('Nothing to practise', 'Every question in this set has been dropped.'); return; }
+  /* a star pressed before the answer was shown in a set now left behind still counts */
+  const old = S.session; if (old && old.resp) old.ids.forEach(id => { if (old.resp[id] && BYID[id]) wkCommit(BYID[id], old.resp[id]); });
   S.session = {title:o.title, sub:o.sub||'', kind:o.kind, key:o.key||null, ids:o.ids, idx:0, resp:{},
     mode:o.mode||'practice', submitted:false, start:Date.now(), limit:o.limit||null, ended:false};
   current = {kind:o.kind, key:o.key||null};
   save(); stopTimer(); show('quiz'); renderQuiz(); startTimer();
 }
 function startTerm(t){
+  if (!(TERM_Q[t] || []).length) { notice('No questions here', ALLQ.some(q => (q.terms||[]).includes(t)) ? 'You dropped every question on this term. “Restore all” on the home page brings them back.' : 'No checked question covers this term yet. Use the review notes and your course materials for it.'); return; }
   const s = stat(TERM_Q[t]);
-  startSet({kind:'term', key:t, title:t, sub:`${TERM_Q[t].length} questions on this term · ${ST_LABEL[s.st].toLowerCase()} (${s.right}/${s.total} correct)`, ids:TERM_Q[t].slice()});
+  startSet({kind:'term', key:t, title:t, sub:`${TERM_Q[t].length} questions on this term · ${scoreTxt(s)}${isWeak(t) ? ' · ★ marked weak by you' : ''}`, ids:TERM_Q[t].slice()});
 }
 function startTheme(t){ startSet({kind:'theme', key:t, title:t, sub:`${THEME_Q[t].length} questions on this theme`, ids:THEME_Q[t].slice()}); }
 function startMixed(n){ startSet({kind:'mixed', title:'Mixed practice', sub:`${Math.min(n, Q.length)} questions drawn at random from the whole scope`, ids:shuffle(Q.map(q=>q.id)).slice(0,n)}); }
 function startDue(){
   const sw = new Set(sureWrongIds());
   const ids = dueIds().sort((a,b) => (sw.has(b)-sw.has(a)) || (S.hist[a].box - S.hist[b].box) || (S.hist[a].due - S.hist[b].due)).slice(0, 40);
-  if (!ids.length) { notice('Nothing due', 'Questions you miss, guess or answer with a hint come back here on a schedule that ends before the exam.'); return; }
+  if (!ids.length) { notice('Nothing due', 'Questions you miss, guess or answer with a hint come back here. Once you answer one right, sure and without a hint on three different days, it leaves review. The schedule ends before the exam.'); return; }
   startSet({kind:'due', title:'Review due', sub:`${ids.length} question${ids.length>1?'s':''} due now · confident mistakes first`, ids});
 }
 function startWeak(){
-  const terms = ALL_TERMS.map(t => ({t, s:stat(TERM_Q[t])})).sort((a,b) => (a.s.right/a.s.total) - (b.s.right/b.s.total) || a.s.seen - b.s.seen);
-  const out = [], seen = new Set();
-  for (const {t} of terms) {
-    shuffle(TERM_Q[t].filter(id => !seen.has(id) && !(S.hist[id] && S.hist[id].last))).slice(0, 2).forEach(id => { out.push(id); seen.add(id); });
-    if (out.length >= 20) break;
-  }
-  if (!out.length) { notice('Nothing to target', 'Every question is currently answered correctly. Try a mock exam instead.'); return; }
-  startSet({kind:'weak', title:'Weak spots', sub:'Unseen and missed questions from your weakest terms', ids:out});
+  const ts = weakTerms();
+  if (!ts.length) { notice('No weak spots marked yet', 'You decide what is weak. Tap ☆ on a term in the overview, or “Weak spot” on any question, then come back here.'); return; }
+  const pool = [...new Set(ts.flatMap(t => TERM_Q[t] || []))];
+  const missed = shuffle(pool.filter(id => S.hist[id] && !S.hist[id].last)), unseen = shuffle(pool.filter(id => !S.hist[id])), rest = shuffle(pool.filter(id => S.hist[id] && S.hist[id].last));
+  const ids = [...missed, ...unseen, ...rest].slice(0, 25);
+  startSet({kind:'weak', title:'Your weak spots', sub:`${ids.length} questions on the ${ts.length} term${ts.length>1?'s':''} you marked as weak · missed and unseen first`, ids});
 }
 function startPast(){ startSet({kind:'past', title:'Past-paper mistakes', sub:'Questions you missed on past papers, each followed by new questions on the same idea', ids:PAST_IDS.slice()}); }
+function startSA(n){
+  const pool = Q.filter(q => q.type === 'sa').map(q => q.id);
+  if (!pool.length) { notice('No short-answer questions', 'This practice set has no short-answer questions.'); return; }
+  const unseen = shuffle(pool.filter(id => !S.hist[id])), missed = shuffle(pool.filter(id => S.hist[id] && !S.hist[id].last)), rest = shuffle(pool.filter(id => S.hist[id] && S.hist[id].last));
+  const ids = [...unseen, ...missed, ...rest].slice(0, n);
+  startSet({kind:'sa', title:'Short-answer practice', sub:`${ids.length} short-answer questions, unseen and missed ones first. Write your answer, then compare it with the model answer and mark yourself.`, ids});
+}
 function startList(kind, title, ids, empty){
   if (!ids.length) { notice('Nothing here yet', empty); return; }
   startSet({kind, title, sub:`${ids.length} question${ids.length>1?'s':''}`, ids});
@@ -705,6 +830,16 @@ function startExam(){
 
 /* ---------- quiz ---------- */
 function sess(){ return S.session; }
+function orderOf(q){
+  const n = q.type === 'tf' ? 2 : q.type === 'dd' ? (q.blanks[0] ? q.blanks[0].opts.length : 0) : (q.opts ? q.opts.length : 0);
+  const id = Array.from({length:n}, (_, i) => i);
+  if (q.type === 'tf' || !n) return id;
+  const s = sess(); if (!s) return id;
+  s.ord = s.ord || {};
+  const o = s.ord[q.id];
+  if (!Array.isArray(o) || o.length !== n) { s.ord[q.id] = shuffle(id); try { save(); } catch(e) {} }
+  return s.ord[q.id];
+}
 function curQ(){ const s = sess(); return BYID[s.ids[s.idx]]; }
 function respOf(id){ const s = sess(); if (!s.resp[id]) s.resp[id] = {sel:emptySel(BYID[id]), done:false, ok:false, conf:null, hint:false, dk:false}; return s.resp[id]; }
 function revealed(id){ const s = sess(); return s.mode === 'exam' ? s.submitted : !!(s.resp[id] && s.resp[id].done); }
@@ -713,7 +848,7 @@ function renderQuiz(){
   const s = sess(); if (!s) { goHome(); return; }
   const q = curQ(), r = respOf(q.id), rev = revealed(q.id), total = s.ids.length, practice = s.mode === 'practice';
   const answered = s.ids.filter(id => s.resp[id] && (s.mode==='exam' ? anyAnswer(BYID[id], s.resp[id].sel) : s.resp[id].done)).length;
-  const kindLabel = {term:'Review-guide term', theme:'Theme', mixed:'Practice', weak:'Targeted practice', missed:'Second chance', flagged:'Flagged', due:'Spaced review', past:'Past papers', sure:'Confident mistakes', exam: s.submitted ? 'Mock exam · review' : 'Mock exam'}[s.kind] || 'Practice';
+  const kindLabel = {term:'Review-guide term', theme:'Theme', mixed:'Practice', sa:'Short answer', weak:'Targeted practice', missed:'Second chance', flagged:'Flagged', due:'Spaced review', past:'Past papers', sure:'Confident mistakes', exam: s.submitted ? 'Mock exam · review' : 'Mock exam'}[s.kind] || 'Practice';
   let h = `<div class="qhead"><div><div class="eyebrow">${kindLabel}</div><h1>${esc(s.title)}</h1><div class="sub">${esc(s.sub)}</div></div><div class="qhead-r">`;
   if (s.mode === 'exam' && !s.submitted) {
     if (s.limit) h += `<span class="timer" id="timer" aria-live="off">--:--</span>`;
@@ -730,27 +865,42 @@ function renderQuiz(){
   });
   h += `</nav><article class="card qcard"><div class="qmeta"><span class="qnum">Question ${s.idx+1} of ${total}</span><span class="qtype">${TYPE_LABEL[q.type]}</span>`;
   if (q.origin === 'past') h += `<span class="qtype" style="background:var(--warn-tint);color:var(--warn)">Past paper</span>`;
-  h += `<button class="flagbtn" data-act="flag" aria-pressed="${S.flags[q.id]?'true':'false'}">${ICON.flag}${S.flags[q.id]?'Flagged':'Flag'}</button></div>`;
+  if (q.rd) h += `<span class="qtype" title="None of this question's sources is a lecture file. If your instructor examines only lecture content, weigh it accordingly.">No lecture source</span>`;
+  const mt = mainTerm(q);
+  /* the term's name stays hidden until the answer is shown: in a "Who…?" question it would give the answer away */
+  const mtName = rev ? `“${esc(mt)}”` : "this question's main term";
+  if (mt) {
+    /* so does its mark: a filled star on one "Who…?" question among empty ones points at a term the student marked.
+       Before the answer is shown (outside a set on one term or on the marked terms), the star shows only what the
+       student pressed on this question; the mark is added when the answer is shown (wkPending). */
+    const blind = wkBlind(q), on = blind ? !!r.wk : isWeak(mt);
+    const tip = blind ? (on ? `Marked: ${mtName} is added to your weak spots when the answer is shown. Click to undo` : `Mark ${mtName} as a weak spot (added when the answer is shown)`) : `${on ? 'Unmark' : 'Mark'} ${mtName} as a weak spot`;
+    h += `<button class="flagbtn wkq" data-act="weak" aria-pressed="${on}" title="${tip}" aria-label="${tip}">${on ? '★' : '☆'} Weak spot</button>`;
+  }
+  h += `<button class="flagbtn" data-act="flag" aria-pressed="${S.flags[q.id]?'true':'false'}">${ICON.flag}${S.flags[q.id]?'Flagged':'Flag'}</button>`;
+  h += `<button class="flagbtn dropbtn" data-act="drop" title="Drop this question if it seems wrong or unclear: it is left out of all practice, the mock exam and your scores">Drop</button></div>`;
   h += `<p class="stem">${esc(q.q)}</p>`;
   if (q.type === 'ma' && !rev) h += `<p class="instr">Select every correct option. Only an exact match counts as correct.</p>`;
   if (q.type === 'dd' && !rev) h += `<p class="instr">Choose an answer for each row.</p>`;
+  if (q.type === 'sa' && !rev && !(practice && r.shown)) h += `<p class="instr">Write your answer first, then compare it with the model answer and mark yourself.</p>`;
   if (q.type === 'num' && !rev) h += `<p class="instr">Type a number${q.unit ? ' (in ' + esc(q.unit) + ')' : ''}${q.tol ? ', answers within ±' + q.tol + ' are accepted' : ''}, then press Enter.</p>`;
   h += renderOptions(q, r, rev);
   if (practice && !rev) {
     if (r.hint && q.hint) h += `<div class="hintbox">${ICON.bulb}<div><b>Hint.</b> ${esc(q.hint)}</div></div>`;
-    if (S.askConf) h += `<div class="conf"><span>How sure are you?</span><div class="seg" role="group" aria-label="Confidence">${CONF.map(([k,l]) => `<button data-conf="${k}" aria-pressed="${r.conf===k}">${l}</button>`).join('')}</div></div>`;
+    if (S.askConf && !saShown(q, r)) h += `<div class="conf"><span>How sure are you?</span><div class="seg" role="group" aria-label="Confidence">${CONF.map(([k,l]) => `<button data-conf="${k}" aria-pressed="${r.conf===k}">${l}</button>`).join('')}</div></div>`;
   }
   if (rev) h += renderFeedback(q, r);
   h += `</article>`;
   const last = s.idx === total - 1;
   let main;
   if (practice) {
-    if (!r.done) main = `<button class="btn primary" data-act="check" ${hasAnswer(q, r.sel)?'':'disabled'}>Check answer</button>`;
+    if (!r.done && saShown(q, r)) main = `<span class="qnav-note">Mark yourself above to continue</span>`;
+    else if (!r.done) main = `<button class="btn primary" data-act="check" ${hasAnswer(q, r.sel)?'':'disabled'}>${q.type === 'sa' ? 'Show model answer' : 'Check answer'}</button>`;
     else main = last ? `<button class="btn primary" data-act="finish">See results</button>` : `<button class="btn primary" data-act="next">Next question →</button>`;
   } else if (!s.submitted) main = last ? `<button class="btn primary" data-act="submit">Review and submit</button>` : `<button class="btn primary" data-act="next">Next →</button>`;
   else main = last ? `<button class="btn primary" data-act="finish">Back to results</button>` : `<button class="btn primary" data-act="next">Next →</button>`;
   h += `<div class="qnav"><button class="btn" data-act="prev" ${s.idx===0?'disabled':''} aria-label="Previous question">←<span class="ts-hide"> Previous</span></button><span class="spacer"></span>`;
-  if (practice && !r.done) {
+  if (practice && !r.done && !saShown(q, r)) {
     if (q.hint && !r.hint) h += `<button class="btn ghost" data-act="hint">${ICON.bulb.replace('<svg','<svg width="16" height="16"')}Hint</button>`;
     h += `<button class="btn" data-act="dk">I don't know</button>`;
   }
@@ -758,14 +908,34 @@ function renderQuiz(){
   const kh = [];
   if (optsOf(q)) kh.push(`<span><span class="kbd">1</span>–<span class="kbd">${Math.min(optsOf(q).length,9)}</span> choose</span>`);
   kh.push(`<span><span class="kbd">Enter</span> check / next</span>`);
-  if (practice && !r.done) { if (q.hint) kh.push(`<span><span class="kbd">H</span> hint</span>`); kh.push(`<span><span class="kbd">D</span> don't know</span>`); if (S.askConf) kh.push(`<span><span class="kbd">S</span><span class="kbd">U</span><span class="kbd">G</span> how sure</span>`); }
-  kh.push(`<span><span class="kbd">←</span><span class="kbd">→</span> move</span><span><span class="kbd">F</span> flag</span><span><span class="kbd">+</span><span class="kbd">−</span> font size</span>`);
+  if (practice && !r.done && !saShown(q, r)) { if (q.hint) kh.push(`<span><span class="kbd">H</span> hint</span>`); kh.push(`<span><span class="kbd">D</span> don't know</span>`); if (S.askConf) kh.push(`<span><span class="kbd">S</span><span class="kbd">U</span><span class="kbd">G</span> how sure</span>`); }
+  kh.push(`<span><span class="kbd">←</span><span class="kbd">→</span> move</span><span><span class="kbd">F</span> flag</span><span><span class="kbd">X</span> drop</span><span><span class="kbd">W</span> weak spot</span><span><span class="kbd">+</span><span class="kbd">−</span> font size</span>`);
   h += `<div class="kbd-hint">${kh.join('')}</div>`;
   $('#view-quiz').innerHTML = `<div class="wrap">${h}</div>`;
   updateTimer();
 }
 
+function renderSaModel(q){
+  let h = `<div class="sa-model"><h3>Model answer</h3><p>${esc(q.a)}</p>`;
+  if ((q.points||[]).length) h += `<h3 style="margin-top:8px">Key points to check</h3><ul>${q.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`;
+  return h + `</div>`;
+}
 function renderOptions(q, r, rev){
+  if (q.type === 'sa') {
+    const s = sess(), text = r.sel && r.sel.text || '';
+    const locked = rev || (s.mode === 'practice' && r.shown) || (s.mode === 'exam' && s.submitted);
+    let h = `<div class="sa-box"><label for="sa-in">Your answer</label><textarea id="sa-in" ${locked?'disabled':''} placeholder="Write your answer in a sentence or two, then show the model answer.">${esc(text)}</textarea></div>`;
+    const showModel = (s.mode === 'practice' && (r.shown || r.done)) || (s.mode === 'exam' && s.submitted);
+    if (showModel) {
+      h += renderSaModel(q);
+      if (!r.dk) {
+        const self = r.sel && r.sel.self;
+        h += `<div class="sa-self" role="group" aria-label="Mark your answer"><span>${self ? 'You marked:' : 'Compare, then mark yourself:'}</span>` +
+          [['got','✓ I got it'],['part','◐ Partly'],['miss','✗ Missed it']].map(([k,l]) => `<button class="btn small" data-self="${k}" aria-pressed="${self===k}" ${(s.mode==='practice' && r.done) ? 'disabled' : ''}>${l}</button>`).join('') + `</div>`;
+      }
+    }
+    return h;
+  }
   if (q.type === 'num') {
     const v = r.sel == null ? '' : r.sel, cls = rev ? (grade(q, r.sel) ? ' ok' : ' bad') : '';
     return `<div class="num-row${cls}"><label for="num-in">Your answer</label><input id="num-in" type="text" inputmode="decimal" autocomplete="off" value="${esc(v)}" ${rev?'disabled':''} placeholder="Type a number">${rev && !grade(q, r.sel) ? `<div class="dd-fix">✓ Correct answer: ${esc(answerText(q))}</div>` : ''}</div>`;
@@ -775,7 +945,8 @@ function renderOptions(q, r, rev){
     q.blanks.forEach((b,i) => {
       const v = r.sel ? r.sel[i] : -1, cls = rev ? (v === b.a ? ' ok' : ' bad') : '';
       h += `<div class="dd-row${cls}"><label for="dd-${i}">${esc(b.label)}</label><select id="dd-${i}" data-blank="${i}" ${rev?'disabled':''}><option value="-1">Choose…</option>`;
-      b.opts.forEach((o,j) => { h += `<option value="${j}" ${v===j?'selected':''}>${esc(o)}</option>`; });
+      const ord = orderOf(q).length === b.opts.length ? orderOf(q) : b.opts.map((_, j) => j);
+      ord.forEach(j => { const o = b.opts[j]; h += `<option value="${j}" ${v===j?'selected':''}>${esc(o)}</option>`; });
       h += `</select>`;
       if (rev && v !== b.a) h += `<div class="dd-fix">✓ Correct answer: ${esc(b.opts[b.a])}</div>`;
       h += `</div>`;
@@ -784,7 +955,8 @@ function renderOptions(q, r, rev){
   }
   const opts = optsOf(q), key = keyOf(q), multi = q.type === 'ma';
   let h = `<div class="opts${multi?' ma':''}" role="${multi?'group':'radiogroup'}">`;
-  opts.forEach((o,i) => {
+  orderOf(q).forEach((i, pos) => {
+    const o = opts[i];
     const sel = multi ? (r.sel||[]).includes(i) : r.sel === i;
     let cls = '', mark = '';
     if (!rev) { if (sel) cls = ' sel'; }
@@ -795,7 +967,7 @@ function renderOptions(q, r, rev){
       else if (!isKey && sel) { cls = ' is-wrong'; mark = '✗ Your answer'; }
       else cls = ' dim';
     }
-    h += `<button class="opt${cls}" data-opt="${i}" role="${multi?'checkbox':'radio'}" aria-checked="${sel}" ${rev?'disabled':''}><span class="opt-key">${LET[i]}</span><span class="opt-text">${esc(o)}</span>${mark?`<span class="opt-mark">${mark}</span>`:''}</button>`;
+    h += `<button class="opt${cls}" data-opt="${i}" role="${multi?'checkbox':'radio'}" aria-checked="${sel}" ${rev?'disabled':''}><span class="opt-key">${LET[pos]}</span><span class="opt-text">${esc(o)}</span>${mark?`<span class="opt-mark">${mark}</span>`:''}</button>`;
   });
   return h + `</div>`;
 }
@@ -807,9 +979,13 @@ function renderFeedback(q, r){
   else if (ok) { cls = 'ok'; icon = '✓'; head = 'Correct.'; }
   else if (!answered) { cls = 'na'; icon = '–'; head = 'Not answered.'; }
   else { cls = 'bad'; icon = '✗'; head = 'Not quite.'; }
+  if (q.type === 'sa' && !r.dk && !(r.sel && r.sel.self)) { cls = 'na'; icon = '✎'; head = 'Not marked yet.'; }
   if (q.type === 'dd') {
     const n = q.blanks.filter((b,i) => r.sel && r.sel[i] === b.a).length;
     detail = ok ? 'All rows are matched correctly.' : r.dk ? 'The correct answers are shown in green.' : `${n} of ${q.blanks.length} rows matched correctly. The correct answers are shown in green.`;
+  } else if (q.type === 'sa') {
+    const self = r.sel && r.sel.self;
+    detail = r.dk ? 'The model answer is shown above.' : self === 'got' ? 'You marked your answer as correct.' : self === 'part' ? 'You marked it as partly right, so it will come back for review.' : self === 'miss' ? 'You marked it as missed, so it will come back for review.' : 'Compare with the model answer above and mark yourself.';
   } else if (q.type === 'ma') detail = `The correct set is ${esc(answerText(q))}.` + (ok || r.dk ? '' : ' A partly right selection still counts as wrong.');
   else detail = `${ok ? 'The answer is' : 'The correct answer is'} ${esc(answerText(q).replace(/[.\s]+$/, ''))}.`;
   let h = `<section class="fb" aria-live="polite"><div class="verdict ${cls}"><span class="vi">${icon}</span><div><strong>${head}</strong> ${detail}</div></div>`;
@@ -820,7 +996,7 @@ function renderFeedback(q, r){
     else if (ok && r.hint) h += `<div class="callout warn"><b>Right with a hint.</b> It will come back tomorrow, to try without one.</div>`;
   }
   if (q.exp) h += `<div class="fb-block"><h3>${ICON.bulb}Explanation</h3><p>${esc(q.exp)}</p></div>`;
-  if (q.know) h += `<div class="fb-block know"><h3>${ICON.book}Relevant knowledge</h3><p>${esc(q.know)}</p></div>`;
+  if (q.know) h += `<details class="fb-block know"><summary>${ICON.book}Relevant knowledge<span class="tw"><span class="tw-o">click to open</span><span class="tw-c">click to close</span></span></summary><p>${esc(q.know)}</p></details>`;
   h += `<div class="fb-foot">`;
   if ((q.src||[]).length) h += `<div class="src"><b>Source</b><ul class="srcs">${q.src.map(x => `<li><span class="f">${esc(x.file)}, ${esc(x.loc)}</span><q>${esc(x.quote)}</q></li>`).join('')}</ul></div>`;
   if (q.past) h += `<div class="src"><b>Past paper</b>${esc(q.past.paper || '')}${q.past.loc ? ', ' + esc(q.past.loc) : ''}</div>`;
@@ -840,23 +1016,81 @@ function select(i){
   else r.sel = i;
   save(); renderQuiz();
 }
-function setConf(k){ const s = sess(), q = curQ(); if (s.mode !== 'practice' || revealed(q.id)) return; const r = respOf(q.id); r.conf = r.conf === k ? null : k; save(); renderQuiz(); }
-function showHint(){ const s = sess(), q = curQ(); if (s.mode !== 'practice' || revealed(q.id) || !q.hint) return; respOf(q.id).hint = true; save(); renderQuiz(); }
+function setConf(k){ const s = sess(), q = curQ(); if (s.mode !== 'practice' || revealed(q.id) || saShown(q, respOf(q.id))) return; const r = respOf(q.id); r.conf = r.conf === k ? null : k; save(); renderQuiz(); }
+function showHint(){ const s = sess(), q = curQ(); if (s.mode !== 'practice' || revealed(q.id) || !q.hint || saShown(q, respOf(q.id))) return; respOf(q.id).hint = true; save(); renderQuiz(); }
 function dontKnow(){
   const s = sess(), q = curQ(), r = respOf(q.id);
-  if (s.mode !== 'practice' || r.done) return;
-  r.dk = true; r.done = true; r.ok = false; r.conf = null; r.sel = emptySel(q); record(q.id, false, r);
+  if (s.mode !== 'practice' || r.done || saShown(q, r)) return;
+  r.dk = true; r.done = true; r.ok = false; r.conf = null; r.sel = emptySel(q); record(q.id, false, r); wkCommit(q, r);
+  save(); renderQuiz(); renderSidebar(); renderTop();
+}
+function selfMark(k){
+  const s = sess(), q = curQ(), r = respOf(q.id);
+  if (q.type !== 'sa') return;
+  if (s.mode === 'practice') {
+    if (r.done || !r.shown) return;
+    r.sel.self = k; r.done = true; r.ok = k === 'got'; record(q.id, r.ok, r); wkCommit(q, r);
+  } else if (s.mode === 'exam' && s.submitted) {
+    r.sel = r.sel || {text:'', self:null}; r.sel.self = k; r.ok = k === 'got'; r.done = true; if (!r.rec) { record(q.id, r.ok, null); r.rec = true; }
+  } else return;
   save(); renderQuiz(); renderSidebar(); renderTop();
 }
 function check(){
   const s = sess(), q = curQ(), r = respOf(q.id);
   if (s.mode !== 'practice' || r.done || !hasAnswer(q, r.sel)) return;
-  r.done = true; r.ok = grade(q, r.sel); record(q.id, r.ok, r);
+  if (q.type === 'sa') { if (!r.shown) { r.shown = true; save(); renderQuiz(); } return; }
+  r.done = true; r.ok = grade(q, r.sel); record(q.id, r.ok, r); wkCommit(q, r);
   save(); renderQuiz(); renderSidebar(); renderTop();
   const fb = $('.fb'); if (fb && fb.getBoundingClientRect().top > window.innerHeight - 120) fb.scrollIntoView({behavior:'smooth', block:'start'});
 }
 function go(i){ const s = sess(); if (i < 0 || i >= s.ids.length) return; s.idx = i; save(); renderQuiz(); window.scrollTo(0, 0); }
+/* Dropping: AI-written questions can drift from what the course means, so the student can take any question out.
+   It leaves every set, the mock exam, review and the scores at once; "Undo" brings it back, and the dropped
+   questions are listed in the text for Claude so they can be checked and fixed. */
+let lastDrop = null, dropTimer = null;
+function dropQ(){
+  const s = sess(), q = curQ(); if (!s || !q) return;
+  const pos = s.ids.indexOf(q.id);
+  lastDrop = {id:q.id, pos, resp:s.resp[q.id] || null, start:s.start};
+  S.dropped = S.dropped || {}; S.dropped[q.id] = {t:Date.now()};
+  s.ids.splice(pos, 1); delete s.resp[q.id];
+  if (s.idx >= s.ids.length) s.idx = Math.max(0, s.ids.length - 1);
+  index(); save();
+  if (!s.ids.length) { S.session = null; save(); goHome(); }
+  else { renderQuiz(); renderSidebar(); renderTop(); }
+  showDropNote();
+}
+function undoDrop(){
+  if (!lastDrop) return;
+  const d = lastDrop; lastDrop = null; hideDropNote();
+  if (S.dropped) delete S.dropped[d.id];
+  index();
+  const s = sess();
+  if (s && s.start === d.start && !s.ids.includes(d.id)) {
+    s.ids.splice(Math.min(d.pos, s.ids.length), 0, d.id); if (d.resp) s.resp[d.id] = d.resp; s.idx = Math.min(d.pos, s.ids.length - 1);
+    save(); show('quiz'); renderQuiz(); startTimer();
+  } else { save(); if (view === 'home') renderHome(); }
+  renderSidebar(); renderTop();
+}
+function showDropNote(){
+  const n = $('#dropNote'); if (!n) return;
+  n.innerHTML = `Question dropped. <button class="btn small" data-undo>Undo</button>`; n.hidden = false;
+  clearTimeout(dropTimer); dropTimer = setTimeout(hideDropNote, 8000);
+}
+function hideDropNote(){ const n = $('#dropNote'); if (n) n.hidden = true; }
+document.addEventListener('click', e => { if (e.target.closest('[data-undo]')) undoDrop(); });
+
 function toggleFlag(){ const q = curQ(); if (S.flags[q.id]) delete S.flags[q.id]; else S.flags[q.id] = true; save(); renderQuiz(); }
+/* before the answer is shown, a question's star must not reveal whether its main term is marked (see renderQuiz);
+   a set on one term, or on the marked terms, names its terms already */
+function wkBlind(q){ const s = sess(); return !revealed(q.id) && s.kind !== 'term' && s.kind !== 'weak'; }
+function wkCommit(q, r){ if (r && r.wk) { const t = mainTerm(q); if (t && !isWeak(t)) toggleWeak(t); r.wk = false; } }
+function toggleWeakQ(){
+  const q = curQ(), t = mainTerm(q); if (!t) return;
+  if (wkBlind(q)) { const r = respOf(q.id); r.wk = !r.wk; save(); }
+  else toggleWeak(t);
+  renderQuiz(); renderSidebar();
+}
 function submitExam(force){
   const s = sess(); if (s.mode !== 'exam' || s.submitted) return;
   const un = s.ids.filter(id => !(s.resp[id] && anyAnswer(BYID[id], s.resp[id].sel))).length;
@@ -865,7 +1099,7 @@ function submitExam(force){
       {label:'Keep working', act:()=>{}}, {label:'Submit', primary:true, act:()=>submitExam(true)}]);
     return;
   }
-  s.ids.forEach(id => { const r = respOf(id), q = BYID[id]; r.ok = grade(q, r.sel); r.done = true; if (anyAnswer(q, r.sel)) record(id, r.ok, null); });
+  s.ids.forEach(id => { const r = respOf(id), q = BYID[id]; r.ok = grade(q, r.sel); r.done = true; if (q.type !== 'sa' && anyAnswer(q, r.sel)) record(id, r.ok, null); wkCommit(q, r); });
   s.submitted = true; s.elapsed = Math.round((Date.now() - s.start)/1000);
   stopTimer(); save(); showResults();
 }
@@ -873,6 +1107,7 @@ function finish(){
   const s = sess();
   if (s.mode === 'exam' && !s.submitted) { submitExam(false); return; }
   s.ended = true; if (!s.elapsed) s.elapsed = Math.round((Date.now() - s.start)/1000);
+  s.ids.forEach(id => { if (s.resp[id]) wkCommit(BYID[id], s.resp[id]); });
   save(); showResults();
 }
 
@@ -881,6 +1116,7 @@ $('#view-quiz').addEventListener('click', e => {
   if (b.dataset.opt != null) { select(+b.dataset.opt); return; }
   if (b.dataset.jump != null) { go(+b.dataset.jump); return; }
   if (b.dataset.conf) { setConf(b.dataset.conf); return; }
+  if (b.dataset.self) { selfMark(b.dataset.self); return; }
   if (b.dataset.term) { startTerm(b.dataset.term); return; }
   if (b.dataset.themeQ) { startTheme(b.dataset.themeQ); return; }
   if (b.dataset.note != null) { openNote(+b.dataset.note); return; }
@@ -889,12 +1125,22 @@ $('#view-quiz').addEventListener('click', e => {
   else if (a === 'next') go(sess().idx + 1);
   else if (a === 'prev') go(sess().idx - 1);
   else if (a === 'flag') toggleFlag();
+  else if (a === 'drop') dropQ();
+  else if (a === 'weak') toggleWeakQ();
   else if (a === 'hint') showHint();
   else if (a === 'dk') dontKnow();
   else if (a === 'submit') submitExam(false);
   else if (a === 'finish') finish();
 });
 $('#view-quiz').addEventListener('input', e => {
+  if (e.target.id === 'sa-in') {
+    const q = curQ(), s = sess(), r = respOf(q.id);
+    if (revealed(q.id) || r.shown || (s.mode === 'exam' && s.submitted)) return;
+    r.sel = r.sel || {text:'', self:null}; r.sel.text = e.target.value; save();
+    const btn = $('[data-act="check"]'); if (btn) btn.disabled = !hasAnswer(q, r.sel);
+    if (s.mode === 'exam') renderQuizMapOnly();
+    return;
+  }
   if (e.target.id !== 'num-in') return;
   const q = curQ(); if (revealed(q.id)) return;
   const r = respOf(q.id); r.sel = e.target.value; save();
@@ -931,7 +1177,7 @@ document.addEventListener('keydown', e => {
   if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const s = sess(), q = curQ(), k = e.key.toLowerCase();
-  if (/^[1-9]$/.test(e.key)) { const i = +e.key - 1, o = optsOf(q); if (o && i < o.length) { e.preventDefault(); select(i); } }
+  if (/^[1-9]$/.test(e.key)) { const i = +e.key - 1, o = optsOf(q); if (o && i < o.length) { e.preventDefault(); select(orderOf(q)[i]); } }
   else if (e.key === 'Enter') {
     if (e.target.tagName === 'BUTTON' && !e.target.closest('.opts')) return;
     e.preventDefault();
@@ -942,6 +1188,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') { e.preventDefault(); go(s.idx + 1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); go(s.idx - 1); }
   else if (k === 'f') { e.preventDefault(); toggleFlag(); }
+  else if (k === 'x') { e.preventDefault(); dropQ(); }
+  else if (k === 'w') { e.preventDefault(); toggleWeakQ(); }
   else if (k === 'h') { e.preventDefault(); showHint(); }
   else if (k === 'd') { e.preventDefault(); dontKnow(); }
   else if (S.askConf && (k === 's' || k === 'u' || k === 'g')) { e.preventDefault(); setConf({s:'sure', u:'unsure', g:'guess'}[k]); }
@@ -962,14 +1210,16 @@ const fmt = sec => { const m = Math.floor(sec/60), x = sec % 60; return (m>=60? 
 /* ---------- results ---------- */
 function showResults(){
   const s = sess(); current = {kind:s.kind, key:s.key};
-  const ids = s.ids, done = ids.filter(id => s.resp[id] && s.resp[id].done), right = done.filter(id => s.resp[id].ok).length;
-  const denom = s.mode === 'exam' ? ids.length : done.length, pct = denom ? Math.round(100*right/denom) : 0;
+  const pending = s.mode === 'exam' ? s.ids.filter(id => BYID[id].type === 'sa' && !(s.resp[id] && s.resp[id].sel && s.resp[id].sel.self)) : [];
+  const ids = s.ids, done = ids.filter(id => s.resp[id] && s.resp[id].done && !pending.includes(id)), right = done.filter(id => s.resp[id].ok).length;
+  const denom = s.mode === 'exam' ? ids.length - pending.length : done.length, pct = denom ? Math.round(100*right/denom) : 0;
   const C = 2*Math.PI*54, col = pct >= 80 ? 'var(--ok)' : pct >= 50 ? 'var(--warn)' : 'var(--bad)';
-  const verdict = !denom ? 'No answers checked yet' : pct >= 90 ? 'Excellent: exam ready' : pct >= 80 ? 'Strong result' : pct >= 60 ? 'Solid, with gaps to close' : 'Worth another pass';
+  const verdict = !denom ? 'No answers checked yet' : `${right} of ${denom} right`;
   const skipped = ids.length - done.length;
   let h = `<div class="wrap"><div class="eyebrow">${s.mode==='exam'?'Mock exam results':'Set results'}</div>`;
   h += `<div class="card res-hero" style="margin-top:10px"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="var(--surface-2)" stroke-width="10"/><circle cx="60" cy="60" r="54" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><div class="lbl"><b>${pct}%</b><span>${right} / ${denom}</span></div></div>`;
   h += `<div><h1>${verdict}</h1><p>${esc(s.title)} · ${ids.length} questions${s.mode==='practice' && skipped ? ` · ${skipped} not checked` : ''}${s.elapsed ? ` · time ${fmt(s.elapsed)}` : ''}</p>`;
+  if (pending.length) h += `<p style="margin-top:6px;color:var(--muted)">${pending.length} short answer${pending.length>1?'s':''} not yet marked: open ${pending.length>1?'them':'it'} in “Review answers”, compare with the model answer and mark yourself. The score above leaves ${pending.length>1?'them':'it'} out.</p>`;
   if (s.mode === 'practice') {
     const sw = done.filter(id => !s.resp[id].ok && s.resp[id].conf === 'sure').length, dk = done.filter(id => s.resp[id].dk).length, gs = done.filter(id => s.resp[id].ok && s.resp[id].conf === 'guess').length;
     const bits = []; if (sw) bits.push(`${sw} confident mistake${sw>1?'s':''}`); if (gs) bits.push(`${gs} lucky guess${gs>1?'es':''}`); if (dk) bits.push(`${dk} “don't know”`);
@@ -981,12 +1231,12 @@ function showResults(){
   h += `<button class="btn" data-r="again">Restart this set</button><button class="btn ghost" data-r="home">Overview</button></div></div></div>`;
   const per = {};
   ids.forEach(id => (BYID[id].terms||[]).forEach(t => { if (!TERM_Q[t]) return; per[t] = per[t] || {n:0, c:0}; const r = s.resp[id]; if (s.mode==='exam' || (r && r.done)) { per[t].n++; if (r && r.ok) per[t].c++; } }));
-  const rows = Object.entries(per).filter(([,v]) => v.n).sort((a,b) => a[1].c/a[1].n - b[1].c/b[1].n || b[1].n - a[1].n);
+  const rows = Object.entries(per).filter(([,v]) => v.n).sort((a,b) => ALL_TERMS.indexOf(a[0]) - ALL_TERMS.indexOf(b[0]));
   if (rows.length) {
-    h += `<div class="sec-h"><h2>By term</h2><p>Weakest first. Overall status reflects every attempt.</p></div><div class="card" style="overflow:hidden"><table class="rtable"><thead><tr><th>Term</th><th>This set</th><th class="num">Score</th><th>Overall</th><th></th></tr></thead><tbody>`;
+    h += `<div class="sec-h"><h2>By term</h2><p>Your score in this set, in review-guide order. You decide which terms are weak spots.</p></div><div class="card" style="overflow:hidden"><table class="rtable"><thead><tr><th>Term</th><th>This set</th><th class="num">Score</th><th>Your mark</th><th></th></tr></thead><tbody>`;
     rows.forEach(([t,v]) => {
-      const p = Math.round(100*v.c/v.n), c = p >= 80 ? 'var(--ok)' : p >= 50 ? 'var(--warn)' : 'var(--bad)', st = stat(TERM_Q[t]);
-      h += `<tr><td>${esc(t)}</td><td><div class="bar"><i style="width:${p}%;background:${c}"></i></div></td><td class="num">${v.c}/${v.n}</td><td><span class="chip" style="gap:6px"><span class="dot st-${st.st}"></span>${ST_LABEL[st.st]}</span></td><td style="text-align:right"><button class="btn small" data-term="${esc(t)}">Practise</button></td></tr>`;
+      const p = Math.round(100*v.c/v.n), w = isWeak(t);
+      h += `<tr><td>${esc(t)}</td><td><div class="bar"><i style="width:${p}%;background:var(--accent)"></i></div></td><td class="num">${v.c}/${v.n}</td><td><button class="wkcell" data-weak="${esc(t)}" aria-pressed="${w}" aria-label="${w ? 'Unmark' : 'Mark'} ${esc(t)} as a weak spot">${w ? '★ Weak spot' : '☆ Mark weak'}</button></td><td style="text-align:right"><button class="btn small" data-term="${esc(t)}">Practise</button></td></tr>`;
     });
     h += `</tbody></table></div>`;
   }
@@ -996,6 +1246,7 @@ function showResults(){
     let st = 'na', ic = '–';
     if (r && r.done) { st = r.ok ? 'ok' : 'bad'; ic = r.ok ? '✓' : r.dk ? '?' : '✗'; }
     if (s.mode === 'exam' && r && r.done && !anyAnswer(q, r.sel)) { st = 'na'; ic = '–'; }
+    if (pending.includes(id)) { st = 'na'; ic = '✎'; }
     h += `<li><button data-rev="${i}"><span class="st ${st}">${ic}</span><span class="qn">${i+1}</span><span class="qt">${esc(q.q)}</span></button></li>`;
   });
   $('#view-results').innerHTML = h + `</ul></div></div>`;
@@ -1005,6 +1256,7 @@ $('#view-results').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const s = sess();
   if (b.dataset.rev != null) { s.idx = +b.dataset.rev; save(); show('quiz'); renderQuiz(); return; }
+  if (b.dataset.weak != null) { toggleWeak(b.dataset.weak); const w = isWeak(b.dataset.weak); b.setAttribute('aria-pressed', w); b.textContent = w ? '★ Weak spot' : '☆ Mark weak'; renderSidebar(); return; }
   if (b.dataset.term) { startTerm(b.dataset.term); return; }
   const r = b.dataset.r;
   if (r === 'review') { s.idx = 0; save(); show('quiz'); renderQuiz(); }
@@ -1019,14 +1271,19 @@ function md(src){
   let out = '', list = false, para = [];
   const flush = () => { if (para.length) { out += '<p>' + inline(para.join(' ')) + '</p>'; para = []; } };
   const endList = () => { if (list) { out += '</ul>'; list = false; } };
+  let tbl = null;
+  const lab = c => esc(String(c || '').replace(/\*+/g, ''));
+  const endTbl = () => { if (tbl) { const [head, ...body] = tbl; out += '<div class="tscroll"><table class="ntable"><thead><tr>' + head.map(c => '<th>' + inline(c) + '</th>').join('') + '</tr></thead><tbody>' + body.map(r => '<tr>' + r.map((c, j) => '<td data-label="' + lab(head[j]) + '">' + inline(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'; tbl = null; } };
   String(src||'').split('\n').forEach(raw => {
     const l = raw.trim();
+    if (/^\|.*\|$/.test(l)) { flush(); endList(); if (/^\|[\s:|-]+\|$/.test(l)) return; (tbl = tbl || []).push(l.slice(1, -1).split('|').map(c => c.trim())); return; }
+    endTbl();
     if (!l) { flush(); endList(); return; }
     if (/^#{1,4}\s/.test(l)) { flush(); endList(); out += '<h3>' + inline(l.replace(/^#+\s/,'')) + '</h3>'; return; }
     if (/^[-*]\s/.test(l)) { flush(); if (!list) { out += '<ul>'; list = true; } out += '<li>' + inline(l.slice(2)) + '</li>'; return; }
     endList(); para.push(l);
   });
-  flush(); endList();
+  flush(); endList(); endTbl();
   return out;
 }
 function openNote(i){
@@ -1039,8 +1296,19 @@ function openNote(i){
   if ((n.src||[]).length) h += `<div><b>Sources</b><ul class="srcs">${n.src.map(x => `<li><span class="f">${esc(x.file)}, ${esc(x.loc)}</span><q>${esc(x.quote)}</q></li>`).join('')}</ul></div>`;
   h += `</div></article><div class="note-nav"><button class="btn" data-nn="${curNote-1}" ${curNote===0?'disabled':''}>← Previous note</button><span class="spacer"></span><button class="btn primary" data-nn="${curNote+1}" ${curNote===NOTES.length-1?'disabled':''}>Next note →</button></div></div>`;
   $('#view-notes').innerHTML = h;
-  current = null; show('notes');
+  current = null; show('notes'); fitTables();
 }
+/* A note table wider than the screen (a phone, a large font) would hide its last columns off to the side.
+   Then each row becomes a small card, every cell under its column name. Checked again on font size and resize. */
+function fitTables(){
+  document.querySelectorAll('#view-notes .ntable').forEach(t => {
+    t.classList.remove('stack');
+    const w = t.parentElement;
+    if (w.scrollWidth > w.clientWidth + 1) t.classList.add('stack');
+  });
+}
+window.addEventListener('resize', () => fitTables());
+try { document.fonts.ready.then(() => fitTables()); } catch(e) {}
 $('#view-notes').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.nn != null) openNote(+b.dataset.nn);
@@ -1050,9 +1318,9 @@ $('#view-notes').addEventListener('click', e => {
 /* ---------- home ---------- */
 function goHome(){ current = null; stopTimer(); renderHome(); show('home'); }
 function renderHome(){
-  const att = Object.keys(S.hist).filter(id => BYID[id]), right = att.filter(id => S.hist[id].last).length;
-  const secure = ALL_TERMS.filter(t => stat(TERM_Q[t]).st === 'good').length;
-  const missedIds = att.filter(id => !S.hist[id].last), flagged = Object.keys(S.flags).filter(id => BYID[id]);
+  const att = Object.keys(S.hist).filter(live), right = att.filter(id => S.hist[id].last).length;
+  const nWeak = weakTerms().length;
+  const missedIds = att.filter(id => !S.hist[id].last), flagged = Object.keys(S.flags).filter(live);
   const due = dueIds(), sw = sureWrongIds(), s = S.session, d = daysLeft();
   const dateTxt = EXAM_T ? new Date(EXAM_T).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'}) : '';
   let h = `<div class="wrap"><section class="hero"><div class="eyebrow">${esc(M.course || '')}${M.course ? ' · ' : ''}${esc(M.exam || 'Exam')}${dateTxt ? ' · ' + esc(dateTxt) : ''}</div>`;
@@ -1061,20 +1329,32 @@ function renderHome(){
   const st = (k, v, sub, p) => `<div class="card stat"><div class="k">${k}</div><div class="v">${v}${sub?` <small>${sub}</small>`:''}</div><div class="bar"><i style="width:${Math.max(0, Math.min(100, p))}%"></i></div></div>`;
   h += `<div class="stats">` + st('Questions attempted', att.length, '/ ' + Q.length, 100*att.length/Math.max(1,Q.length)) +
     st('Correct on last try', att.length ? Math.round(100*right/att.length) + '%' : '—', '', att.length ? 100*right/att.length : 0) +
-    st('Terms secure (≥80%)', secure, '/ ' + ALL_TERMS.length, 100*secure/Math.max(1,ALL_TERMS.length)) +
-    (d != null && d >= 0 ? st('Days to the exam', d, d === 1 ? 'day' : 'days', 100 - Math.min(100, d*7)) : st('Due for review', due.length, '', Math.min(100, due.length*4))) + `</div></section>`;
+    st('Weak spots you marked', nWeak, '/ ' + ALL_TERMS.length, 100*nWeak/Math.max(1,ALL_TERMS.length)) +
+    (d != null && d >= 0 ? st('Days to the exam', d, d === 1 ? 'day' : 'days', 100 - Math.min(100, d*7)) : st('Due for review', due.length, '', Math.min(100, due.length*4))) + `</div>`;
+  const nDrop = Object.keys(S.dropped || {}).filter(id => BYID[id]).length;
+  if (nDrop) h += `<p class="cal-note dropline">${nDrop} question${nDrop>1?'s':''} dropped by you, left out of the ${Q.length} above. <button class="linkbtn" data-h="restore">Restore all</button></p>`;
+  h += `</section>`;
 
   h += `<div class="sec-h"><h2>Start practising</h2><p>Your progress is saved in this browser.</p></div><div class="starts">`;
   if (s && !(s.mode==='exam' ? s.submitted : s.ended)) {
     const n = s.ids.filter(id => s.resp[id] && (s.mode==='exam' ? anyAnswer(BYID[id], s.resp[id].sel) : s.resp[id].done)).length;
     h += `<button class="start featured" data-h="resume"><span class="ic">${ICON.play}</span><span><b>Continue: ${esc(s.title)}</b><br><span>${n} of ${s.ids.length} answered · question ${s.idx+1}</span></span><span class="go">Resume →</span></button>`;
   } else if (due.length) {
-    h += `<button class="start featured" data-h="due"><span class="ic">${ICON.cal}</span><span><b>${due.length} question${due.length>1?'s':''} due for review</b><br><span>Mistakes, guesses and hinted answers come back on a spaced schedule that ends before the exam. Confident mistakes come first.</span></span><span class="go">Review →</span></button>`;
+    h += `<button class="start featured" data-h="due"><span class="ic">${ICON.cal}</span><span><b>${due.length} question${due.length>1?'s':''} due for review</b><br><span>Mistakes, guesses and hinted answers come back on a spaced schedule that ends before the exam; a question leaves it once you get it right, sure and unaided, on three different days. Confident mistakes come first.</span></span><span class="go">Review →</span></button>`;
   } else {
     h += `<button class="start featured" data-h="first"><span class="ic">${ICON.play}</span><span><b>Start with the first term</b><br><span>Work through the review guide term by term, or pick any term below.</span></span><span class="go">Begin →</span></button>`;
   }
+  const untried = ALL_TERMS.filter(t => TERM_Q[t].length && !TERM_Q[t].some(id => S.hist[id]));
+  if (untried.length && att.length) h += `<button class="start" data-h="untried"><span class="ic">${ICON.play}</span><b>Not yet attempted <small style="color:var(--muted)">(${untried.length} term${untried.length>1?'s':''})</small></b><span>One question from each review-guide term you have not tried yet.</span></button>`;
   h += `<button class="start" data-h="mixed"><span class="ic">${ICON.shuffle}</span><b>Mixed practice</b><span>20 random questions from the whole scope, with instant feedback.</span></button>`;
-  h += `<button class="start" data-h="weak"><span class="ic">${ICON.target}</span><b>Weak spots</b><span>Unseen and missed questions from your weakest terms.</span></button>`;
+  h += `<button class="start" data-h="weak"><span class="ic">${ICON.target}</span><b>Your weak spots <small style="color:var(--muted)">(${nWeak})</small></b><span>${nWeak ? 'Questions on the terms you marked ☆ as weak, missed and unseen first.' : 'Mark terms as weak with ☆ (below, or on any question); this set then practises only those.'}</span></button>`;
+  const nSA = Q.filter(q => q.type === 'sa').length;
+  if (nSA) h += `<button class="start" data-h="sa"><span class="ic">${ICON.pen}</span><b>Short answer only <small style="color:var(--muted)">(${nSA})</small></b><span>15 short-answer questions, unseen and missed first. Write, compare with the model answer, mark yourself.</span></button>`;
+  /* the theme holding the instructor's review-game clues: the shortest theme name that mentions a review game
+     (a longer one, such as a tier "review guide, review game or a slide's main point", is not it) */
+  const gameT = THEMES.filter(t => /review game/i.test(t) && THEME_Q[t] && THEME_Q[t].length).sort((a,b) => a.length - b.length)[0];
+  if (gameT) h += `<button class="start" data-theme-q="${esc(gameT)}"><span class="ic">${ICON.target}</span><b>${esc(gameT)} <small style="color:var(--muted)">(${THEME_Q[gameT].length})</small></b><span>Clues from the instructor's own review game, as short answers: what the instructor chose to review.</span></button>`;
+  h += `<button class="start" data-h="report"><span class="ic">${ICON.clip}</span><b>My weak spots (text)</b><span>The terms you marked, the questions you flagged and any you dropped, as text you can add notes to and send to Claude.</span></button>`;
   const opts = [...new Set([20, Math.min(MOCK.questions || 40, Q.length)])].filter(n => n <= Q.length);
   h += `<div class="start exam-cfg"><span class="ic">${ICON.clock}</span><b>Mock exam</b><span>The exam's mix of question types, balanced across terms. No feedback until you submit.</span>`;
   h += `<div class="row"><div class="seg" role="group" aria-label="Number of questions">${opts.map(n => `<button data-n="${n}" aria-pressed="${S.examN===n}">${n}</button>`).join('')}</div>`;
@@ -1087,7 +1367,7 @@ function renderHome(){
   if (NOTES.length) h += `<button class="start" data-h="notes"><span class="ic">${ICON.book}</span><b>Review notes</b><span>${NOTES.length} notes. Read one, then test yourself on its terms.</span></button>`;
   h += `</div><div class="settings"><label class="check"><input type="checkbox" id="confChk" ${S.askConf?'checked':''}> Ask how sure I am before checking</label></div>`;
 
-  const cal = S.cal, any = CONF.some(([k]) => cal[k] && cal[k].n);
+  const cal = calNow(), any = CONF.some(([k]) => cal[k] && cal[k].n);
   if (any) {
     h += `<div class="sec-h"><h2>Do you know what you know?</h2><p>How often you were right at each level of confidence.</p></div><div class="cal">`;
     CONF.forEach(([k,l]) => { const c = cal[k] || {n:0,c:0}, p = c.n ? Math.round(100*c.c/c.n) : 0; h += `<div class="card stat"><div class="k">When “${l.toLowerCase()}”</div><div class="v">${c.n ? p + '%' : '—'} <small>${c.n ? c.c + ' / ' + c.n + ' right' : 'no answers yet'}</small></div><div class="bar"><i style="width:${p}%"></i></div></div>`; });
@@ -1095,10 +1375,13 @@ function renderHome(){
     h += `</div><p class="cal-note">${sure.n >= 5 && sure.c/sure.n < 0.85 ? 'When you feel sure you are right less often than it feels. Slow down on those questions and check the confident mistakes.' : 'Ideally “sure” is close to 100% and “guess” is much lower. The gap shows how well you can judge your own knowledge.'}</p>`;
   }
 
-  h += `<div class="sec-h"><h2>Review-guide terms</h2><div class="legend">${['none','weak','mid','good'].map(k => `<span><span class="dot st-${k}"></span>${ST_LABEL[k]}</span>`).join('')}</div></div>`;
+  h += `<div class="sec-h"><h2>Review-guide terms</h2><div class="legend"><span><span class="dot st-none"></span>Not started</span><span><span class="dot st-seen"></span>Started</span><span><span class="star">★</span>Marked weak by you</span></div></div>`;
+  h += `<p class="cal-note" style="margin-top:-4px">You decide what is weak: tap ☆ on a term. Scores are shown as they are; the page never labels a term weak or secure.</p>`;
   GROUPS.forEach(g => {
     h += `<div class="group"><h3>${esc(g.name)} <small>${g.terms.length} term${g.terms.length>1?'s':''}</small></h3><div class="tiles">`;
-    g.terms.forEach(t => { const x = stat(TERM_Q[t]); h += `<button class="tile st-${x.st}" data-term="${esc(t)}"><span class="dot st-${x.st}"></span><span class="t">${esc(t)}</span><span class="pbar"><i style="width:${x.pct}%"></i></span><span class="m"><span>${x.total} questions</span><span>${x.seen ? x.right + '/' + x.total + ' correct' : 'not started'}</span></span></button>`; });
+    g.terms.forEach(t => { const x = stat(TERM_Q[t]), w = isWeak(t);
+      if (!TERM_Q[t].length) { const anyQ = ALLQ.some(q => (q.terms||[]).includes(t)); h += `<div class="tile ttile empty"><span class="tgo" aria-disabled="true"><span class="t">${esc(t)}</span><span class="m"><span>${anyQ ? 'all its questions dropped' : 'no questions yet: use the notes and your materials'}</span></span></span></div>`; return; }
+      h += `<div class="tile ttile${w ? ' mine' : ''}"><button class="tgo" data-term="${esc(t)}"><span class="t">${esc(t)}</span><span class="pbar"><i style="width:${x.pct}%"></i></span><span class="m"><span>${x.total} questions</span><span>${x.seen ? x.right + '/' + x.total + ' correct' : 'not started'}</span></span></button><button class="wk" data-weak="${esc(t)}" aria-pressed="${w}" title="${w ? 'Marked weak by you: click to unmark' : 'Mark as a weak spot'}" aria-label="${w ? 'Unmark' : 'Mark'} ${esc(t)} as a weak spot">${w ? '★' : '☆'}</button></div>`; });
     h += `</div></div>`;
   });
   if (THEMES.length) {
@@ -1110,7 +1393,8 @@ function renderHome(){
   h += `<section class="card about"><h2>About these questions</h2>`;
   if (M.about) h += `<p>${esc(M.about)}</p>`;
   h += `<ul><li>Every question cites a passage in the course materials, and a script confirmed that each quoted passage appears word for word on the cited page or slide.</li>`;
-  h += `<li>Every answer key was checked “blind”: a second AI agent answered each question from the materials without seeing the key. Questions where it disagreed, or found two defensible answers, were rewritten (at most twice) or removed.</li>`;
+  h += `<li>Every answer key was checked “blind”: a second AI agent answered each question from the materials without seeing the key, and quoted the passage it relied on${Q.some(q => q.type === 'sa') ? '; a third compared its short answers with the model answers point by point' : ''}. Questions where it disagreed, or found two defensible answers, were rewritten (at most twice) or removed.</li>`;
+  if (Q.some(q => q.rd)) h += `<li>${Q.filter(q => q.rd).length} question${Q.filter(q => q.rd).length>1?'s cite':' cites'} no lecture file, only readings or other materials; they are tagged “No lecture source”.</li>`;
   if (nPast) h += `<li>${nPast} question${nPast>1?'s are':' is'} taken from past papers you got wrong, with the instructor's key.</li>`;
   if (M.lecture_only) h += `<li>Only material covered in lectures is examined here.</li>`;
   h += `<li>Built ${esc(M.built || '')} with Claude (Anthropic) for personal study. Checked is not infallible: if something here disagrees with your course materials, trust the materials.</li></ul>`;
@@ -1120,14 +1404,20 @@ function renderHome(){
 }
 $('#view-home').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.weak != null) { toggleWeak(b.dataset.weak); renderHome(); renderSidebar(); const nb = [...document.querySelectorAll('#view-home .wk')].find(x => x.dataset.weak === b.dataset.weak); if (nb) nb.focus(); return; }
   if (b.dataset.term) { startTerm(b.dataset.term); return; }
   if (b.dataset.themeQ) { startTheme(b.dataset.themeQ); return; }
   if (b.dataset.n) { S.examN = +b.dataset.n; save(); renderHome(); return; }
   const a = b.dataset.h;
   if (a === 'resume') { const s = sess(); current = {kind:s.kind, key:s.key}; show('quiz'); renderQuiz(); startTimer(); }
+  else if (a === 'restore') modal('Restore dropped questions?', 'Every question you dropped comes back into practice, the mock exam and your scores.', [
+    {label:'Cancel', act:()=>{}}, {label:'Restore all', primary:true, act:()=>{ S.dropped = {}; index(); save(); renderHome(); renderSidebar(); }}]);
+  else if (a === 'untried') { const ids = ALL_TERMS.filter(t => TERM_Q[t].length && !TERM_Q[t].some(id => S.hist[id])).map(t => TERM_Q[t][0]); startSet({kind:'mixed', title:'Not yet attempted', sub:`One question from each of ${ids.length} term${ids.length>1?'s':''} you have not tried`, ids:[...new Set(ids)]}); }
   else if (a === 'first') { if (ALL_TERMS.length) startTerm(ALL_TERMS[0]); else startMixed(20); }
   else if (a === 'mixed') startMixed(20);
   else if (a === 'weak') startWeak();
+  else if (a === 'sa') startSA(15);
+  else if (a === 'report') openReport();
   else if (a === 'due') startDue();
   else if (a === 'exam') startExam();
   else if (a === 'past') startPast();
@@ -1135,13 +1425,65 @@ $('#view-home').addEventListener('click', e => {
   else if (a === 'missed') startList('missed', 'Missed questions', Q.map(q=>q.id).filter(id => S.hist[id] && !S.hist[id].last), 'Questions you get wrong will collect here.');
   else if (a === 'flagged') startList('flagged', 'Flagged questions', Q.map(q=>q.id).filter(id => S.flags[id]), 'Use the flag button on any question to save it for later.');
   else if (a === 'notes') openNote(curNote || 0);
-  else if (a === 'reset') modal('Reset all progress?', 'This clears your answer history, review schedule, flags and current set in this browser. It cannot be undone.', [
-    {label:'Cancel', act:()=>{}}, {label:'Reset', primary:true, act:()=>{ S = blank(); save(); goHome(); }}]);
+  else if (a === 'reset') modal('Reset all progress?', 'This clears your answer history, review schedule, flags, weak-spot marks, dropped questions and current set in this browser. It cannot be undone.', [
+    {label:'Cancel', act:()=>{}}, {label:'Reset', primary:true, act:()=>{ S = blank(); index(); save(); goHome(); }}]);
 });
 $('#view-home').addEventListener('change', e => {
   if (e.target.id === 'timedChk') { S.examTimed = e.target.checked; save(); }
   if (e.target.id === 'confChk') { S.askConf = e.target.checked; save(); }
 });
+
+/* ---------- "My weak spots": the student's own marks as plain text to paste into a chat ---------- */
+function clip(t, n){ t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+function keyText(q){
+  if (q.type === 'dd') return q.blanks.map(b => b.label + ' → ' + (b.opts ? b.opts[b.a] : '')).join('; ');
+  if (q.type === 'mc') return q.opts[q.a];
+  return answerText(q);
+}
+function buildReport(){
+  const L = [], d = new Date();
+  L.push(`${M.course || ''} ${M.exam || ''}: my weak spots (${d.toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'})} ${d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'})})`.trim());
+  L.push('Marked by me. These are the terms I count as weak; scores are context only.');
+  const ts = weakTerms();
+  if (!ts.length) L.push('', 'WEAK SPOTS I MARKED: none yet.');
+  else {
+    L.push('', `WEAK SPOTS I MARKED (${ts.length}):`);
+    ts.forEach((t, i) => {
+      const x = stat(TERM_Q[t] || []);
+      L.push(`${i+1}. ${t} (${x.seen ? x.right + '/' + x.seen + ' right on last try in this browser' : 'not practised here yet'})`);
+      (TERM_Q[t] || []).filter(id => S.hist[id] && !S.hist[id].last).slice(0, 3)
+        .forEach(id => L.push(`   - missed: ${clip(BYID[id].q, 150)} → ${clip(keyText(BYID[id]), 110)}`));
+      L.push('   My note: ');
+    });
+  }
+  const fl = Q.map(q => q.id).filter(id => S.flags[id]);
+  if (fl.length) {
+    L.push('', `QUESTIONS I FLAGGED (${fl.length}${fl.length > 30 ? '; first 30 shown' : ''}):`);
+    fl.slice(0, 30).forEach(id => { const q = BYID[id]; L.push(`- [${clip(mainTerm(q) || (q.themes||[])[0] || '', 45)}] ${clip(q.q, 150)} → Answer: ${clip(keyText(q), 110)}`); });
+  }
+  const dr = Object.keys(S.dropped || {}).filter(id => BYID[id]);
+  if (dr.length) {
+    L.push('', `QUESTIONS I DROPPED (${dr.length}; they may be wrong or unclear, please check them against the sources):`);
+    dr.forEach(id => { const q = BYID[id]; L.push(`- ${id}: ${clip(q.q, 150)} → Answer given: ${clip(keyText(q), 110)}`); });
+  }
+  L.push('', 'Please cover only these weak spots. Do not add others from my scores; ask me if anything is unclear.');
+  return L.join('\n');
+}
+function openReport(){
+  const m = $('#modal'), text = buildReport();
+  m.innerHTML = `<div class="card box wide" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h2 id="mTitle">My weak spots</h2><p>The terms you marked ★, the questions you flagged and any you dropped. Add a note after any term (what you mix up, what you cannot recall), then copy it into the chat with Claude. Notes typed here are not saved, so copy before closing.</p><textarea class="report" aria-label="My weak spots, editable">${esc(text)}</textarea><div class="acts"><span class="copied" aria-live="polite"></span><button class="btn" data-x="close">Close</button><button class="btn primary" data-x="copy">Copy</button></div></div>`;
+  m.classList.add('open');
+  const ta = m.querySelector('textarea'), msg = m.querySelector('.copied');
+  const fallback = () => { ta.focus(); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(e) {} msg.textContent = ok ? 'Copied ✓' : 'Text selected: press Ctrl+C to copy'; };
+  m.onclick = e => {
+    const b = e.target.closest('[data-x]');
+    if (b && b.dataset.x === 'close') closeModal();
+    else if (b && b.dataset.x === 'copy') {
+      try { navigator.clipboard.writeText(ta.value).then(() => { msg.textContent = 'Copied ✓'; }, fallback); } catch(e) { fallback(); }
+    } else if (e.target === m) closeModal();
+  };
+  const c = m.querySelector('[data-x="copy"]'); if (c) c.focus();
+}
 
 /* ---------- modal ---------- */
 function modal(title, text, buttons){
@@ -1157,10 +1499,15 @@ function notice(t, x){ modal(t, x, [{label:'OK', primary:true, act:()=>{}}]); }
 /* ---------- test hook (used by scripts/test_app.py; changes nothing for the student) ---------- */
 window.EXAM_APP = {
   grade, keyOf, optsOf,
-  keySel: q => q.type === 'ma' ? q.a.slice() : q.type === 'dd' ? q.blanks.map(b => b.a) : q.type === 'num' ? String(q.a) : keyOf(q),
+  keySel: q => q.type === 'ma' ? q.a.slice() : q.type === 'dd' ? q.blanks.map(b => b.a) : q.type === 'num' ? String(q.a) : q.type === 'sa' ? {text:q.a, self:'got'} : keyOf(q),
   start: ids => startSet({kind:'mixed', title:'Test', sub:'', ids}),
   go: i => go(i), home: () => goHome(), view: () => view,
-  attempted: () => Object.keys(S.hist).length
+  attempted: () => Object.keys(S.hist).length,
+  sessionIds: () => (S.session ? S.session.ids.slice() : []),
+  weakTerms: () => weakTerms(), termQ: t => (TERM_Q[t] || []).slice(), report: () => buildReport(),
+  liveIds: () => Q.map(q => q.id), dropped: () => Object.keys(S.dropped || {}),
+  sched: (h, ok, conf, hint, now) => { schedule(h, ok, conf, hint, now); return h; }, cutoff: () => CUTOFF,
+  hist: id => S.hist[id] ? JSON.parse(JSON.stringify(S.hist[id])) : null, cal: () => calNow()
 };
 
 /* ---------- boot ---------- */
