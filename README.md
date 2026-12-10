@@ -13,9 +13,11 @@ This skill is built around those two problems:
   the two study techniques with the strongest evidence (Dunlosky et al., 2013).
 - **Every answer is checked.** Each question cites the exact passage of your materials it
   comes from, and a script checks the quote word for word on the cited page. A second AI
-  agent then answers every question without seeing the key. If it disagrees, or finds two
-  defensible answers or a flaw that gives the answer away, the question is rewritten. After
-  two failed rewrites it is deleted.
+  agent then answers every question without seeing the key, from a separate folder that
+  holds only the questions and the course texts, and must quote the passage its answer
+  rests on. If it disagrees, or finds two defensible answers or a flaw that gives the
+  answer away, the question is rewritten. A third agent grades its short answers against
+  the model answer point by point. After two failed rewrites a question is deleted.
 
 ## How it works
 
@@ -29,10 +31,15 @@ This skill is built around those two problems:
    - quotes that match the source word for word;
    - no questions about the slides themselves;
    - no duplicates;
-   - no hints that give the answer away.
-5. **Blind check** (`blind_pack.py` → a separate agent → `blind_merge.py`).
-6. **The page** (`build_app.py`): one offline HTML file with practice by term, mixed sets,
-   weak spots, spaced review, past-paper mistakes, a timed mock exam in the real exam's mix,
+   - no hints that give the answer away;
+   - past-paper originals keep the instructor's key, and every note cites a source.
+5. **Blind check** (`blind_pack.py` → a separate agent in its own folder → `blind_merge.py`,
+   plus a grader agent for short answers).
+6. **The page** (`build_app.py`, which stops rather than leave questions out silently): one
+   offline HTML file with practice by term, mixed sets, weak spots you mark yourself, a small
+   "Drop" button for any question that seems wrong, spaced review (a question leaves it once
+   you get it right, sure and unaided, on three different days), past-paper mistakes, a
+   timed mock exam in the real exam's mix,
    review notes, an adjustable font size for questions, answers, explanations and notes
    (14–26 px), dark mode and a phone layout.
 7. **Test, review and fix** (`test_app.py`, then a separate agent): a headless browser

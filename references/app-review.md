@@ -23,7 +23,13 @@ The skill's scripts are in `$S`; its template is `$S/../assets/app_template.html
    (especially in dark mode), empty areas where content should be, raw markup on screen
    (`**`, `&amp;`, `<b>`), `undefined`, `NaN` or `null`, buttons squeezed into
    several lines, a phone top bar on more than one row.
-3. Note each problem with where it shows (view, width, question id).
+3. Read a sample of the content as a student would: about ten questions, chosen across
+   types and terms, plus every question in the blind report's "Passed, but the solver was
+   not sure" list. For each, check that the explanation says why the most tempting wrong
+   option is wrong (the solver's `rival` in the question's last `blind` record names it),
+   and that an inference is presented as one. A missing or weak explanation is a content
+   problem; an explanation can be improved without changing the question's status.
+4. Note each problem with where it shows (view, width, question id).
 
 If there are no FAILs and the screenshots look right, write that in
 `reports/app-fixes.md` and stop.
@@ -38,6 +44,7 @@ by reading the page's code and the data of the question it concerns.
   `**`, a missing option, a broken `blanks` row): fix it in `bank.json` or
   `notes.json`. If you change a question's wording, options or key, set its `status` to
   `"draft"` and list its id. The main agent must check and blind-check it again.
+  Explanations, hints and `know` are not graded: improving them keeps the status.
 - **Page problem** (the page cannot cope with legitimate content, a feature that does
   not work, a layout bug): if `$P/app_template.html` does not exist, copy the skill's
   template there; then fix the copy. `build_app.py` uses the project copy when it
@@ -48,6 +55,11 @@ by reading the page's code and the data of the question it concerns.
   that wraps long words, not a shorter word.
 - Never change what a question asks or its key to make a test pass, never weaken or
   delete a test, never remove a feature.
+- Never add an automatic weak/secure label, ranking or "weakest first" list. Weak spots
+  are the student's own marks; the page shows raw scores only.
+- Keep the "Drop" button small and one click (with Undo); never add a confirmation dialog
+  or a required reason, and never remove it.
+- Keep the page offline: no fonts, scripts or images from the internet.
 - Keep fixes small and local; keep the page's look.
 
 ## 3. Prove it

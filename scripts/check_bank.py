@@ -11,12 +11,18 @@ Errors (must be fixed; exit code 1):
   - no questions about the slides themselves (slide numbers, titles, layout, pictures)
   - no duplicates (same stem, or near-identical stem with the same answer)
   - a hint must not give away the answer; terms must come from scope.json
-Warnings: coverage per term, type mix, answer-position balance, variants that copy
-the past-paper original, missing hints or short explanations.
+  - a past-paper original keeps the instructor's key from past.json
+  - every note cites at least one source, and its quotes are found too
+Warnings: coverage per term (also counted strictly: main term only, matching rows left
+out), terms that every question names in its stem, questions with no lecture source,
+type mix, answer-position balance, variants that copy the past-paper original, missing
+hints or short explanations, project copies of these scripts.
 
 --mark sets status "checked" on every draft/revise question without errors, puts
 questions with errors back to "draft", and resets a verified question to "draft" if
-its wording or key changed after verification.
+anything graded (stem, options, key, rows, tolerance, short-answer points) changed after
+verification. Fingerprints made by older versions of the scripts are recognised and
+updated instead.
 """
 import os
 import re
@@ -24,8 +30,11 @@ import sys
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (BANK, CONFIG, NOTES, PAST, SCOPE, TYPES, alnum, answer_text, check_src,  # noqa: E402
-                    clean, content_hash, load_json, load_sources, project_dir, save_json, stem_text, words)
+from common import (BANK, CONFIG, NOTES, PAST, SCOPE, TYPES, VERSION, alnum, answer_text, check_src,  # noqa: E402
+                    clean, content_hash, legacy_hashes, load_json, load_sources, project_dir, save_json,
+                    stem_text, words)
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Questions about the slide deck rather than the subject. Strong = error, weak = warning.
 META_STRONG = [
@@ -82,11 +91,22 @@ def check_structure(q, errs):
             if not b.get("label") or not isinstance(b.get("opts"), list) or not isinstance(b.get("a"), int) \
                     or not 0 <= b["a"] < len(b["opts"]):
                 errs.append(f"blank {i + 1} needs label, opts and a valid 'a'")
+    elif t == "sa":
+        if not isinstance(q.get("a"), str) or len(q["a"].split()) < 3:
+            errs.append("short answer needs a model answer string in 'a'")
+        pts = q.get("points")
+        if not isinstance(pts, list) or not pts or not all(isinstance(p, str) and p.strip() for p in pts):
+            errs.append("short answer needs 'points': a list of the key points a full answer must contain")
+        m = q.get("match")
+        if m is not None and not (isinstance(m, list) and all(isinstance(g, list) and g and all(isinstance(x, str) and x.strip() for x in g) for g in m)):
+            errs.append("'match' (optional) must be a list of keyword groups, each a list of accepted alternatives")
     elif t == "num":
         if not isinstance(q.get("a"), (int, float)) or isinstance(q.get("a"), bool):
             errs.append("'a' must be a number")
         if "tol" in q and not isinstance(q["tol"], (int, float)):
             errs.append("'tol' must be a number")
+        if not str(q.get("work", "")).strip():
+            errs.append("numerical question needs 'work': the worked solution with units, so the key can be checked")
 
 
 def main():
@@ -105,6 +125,7 @@ def main():
     min_per_term = int(cfg.get("min_questions_per_term", 0) or 0)
 
     E, W = defaultdict(list), defaultdict(list)
+    no_lecture = {}
     ids = Counter(q.get("id") for q in bank)
     for qid, n in ids.items():
         if not qid:
@@ -131,6 +152,8 @@ def main():
                 errs.append(f"source {s.get('file', '?')} {s.get('loc', '')}: {msg}")
         if lecture_only and srcs and "lecture" not in kinds:
             errs.append("lecture_only is on, but no source is a lecture file")
+        if srcs and "lecture" not in kinds:
+            no_lecture[qid] = sorted({k for k in kinds if k})
 
         # questions about the slides rather than the subject
         txt = clean(stem_text(q)) + " " + " ".join(clean(o) for o in q.get("opts") or [])
@@ -167,6 +190,12 @@ def main():
             warns.append("the explanation names options by letter; name them by content, so reordering options cannot break it")
         if q.get("origin") in ("past", "variant") and q.get("of") and q["of"] not in past:
             errs.append(f"'of' points to '{q['of']}', which is not in past.json")
+        if q.get("origin") == "past" and q.get("of") in past:
+            p = past[q["of"]]
+            if p.get("a") is None:
+                errs.append("the instructor's key in past.json could not be read; ask the student before using this question")
+            elif p.get("type") != q.get("type") or alnum(answer_text(p)) != alnum(answer_text(q)):
+                errs.append(f"key differs from the instructor's key in past.json ({answer_text(p)!r}); a past-paper original keeps the instructor's key")
 
     # duplicates
     sh = [(q.get("id"), shingles(stem_text(q)), alnum(stem_text(q)), alnum(answer_text(q)), q) for q in bank]
@@ -195,7 +224,9 @@ def main():
     # notes: same source rule
     NE = defaultdict(list)
     for n in notes:
-        for s in n.get("src", []):
+        if not isinstance(n.get("src"), list) or not n["src"]:
+            NE[n.get("id", n.get("title", "?"))].append("no source: every note cites at least one {file, loc, quote}")
+        for s in n.get("src", []) or []:
             ok, msg, _ = check_src(sources, s)
             if not ok:
                 NE[n.get("id", n.get("title", "?"))].append(f"source {s.get('file', '?')} {s.get('loc', '')}: {msg}")
@@ -210,6 +241,26 @@ def main():
     thin = [f"{t} ({per_term.get(t, 0)})" for t in terms if per_term.get(t, 0) < min_per_term]
     if thin:
         general.append(f"{len(thin)} term(s) below {min_per_term} questions: " + "; ".join(thin[:12]) + (" ..." if len(thin) > 12 else ""))
+    main_term = Counter(q["terms"][0] for q in live if q.get("terms") and q.get("type") != "dd")
+    lean = [f"{t} ({main_term.get(t, 0)} of {per_term[t]})" for t in terms
+            if per_term.get(t, 0) >= min_per_term and main_term.get(t, 0) < min_per_term]
+    if lean:
+        general.append(f"{len(lean)} term(s) reach {min_per_term} only by counting matching rows or questions mainly "
+                       "about another term (main-term questions of all): " + "; ".join(lean[:12]) + (" ..." if len(lean) > 12 else ""))
+
+    def name(t):
+        return alnum(re.split(r"\s*[(,:\u2014\u2013]|\s-\s", t)[0])
+    cued = [t for t in terms if name(t) and any(t in q.get("terms", []) and q.get("type") != "dd" for q in live)
+            and all(name(t) in alnum(stem_text(q)) for q in live if t in q.get("terms", []) and q.get("type") != "dd")]
+    if cued:
+        general.append(f"{len(cued)} term(s) are named in the stem of every question on them, so the student never has to "
+                       "recognise them from a description or scenario: " + "; ".join(cued[:12]) + (" ..." if len(cued) > 12 else ""))
+    if no_lecture and not lecture_only:
+        by_kind = Counter("+".join(v) or "?" for v in no_lecture.values())
+        general.append(f"{len(no_lecture)} question(s) cite no lecture file ("
+                       + ", ".join(f"{n} {k}" for k, n in by_kind.most_common()) + "). If the instructor examines only "
+                       "lecture content, check these are on review-guide terms or set lecture_only; the page tags them "
+                       "'No lecture source'.")
     mix = cfg.get("question_types") or {}
     if mix and live:
         have = Counter(q.get("type") for q in live)
@@ -225,11 +276,24 @@ def main():
         if n / len(mcs) > (0.4 if len(mcs) >= 20 else 0.5):
             general.append(f"{n / len(mcs):.0%} of multiple-choice answers are option {'ABCDEFGH'[top]}; spread the keys")
 
+    # project copies of the scripts drift from the skill: say so
+    mine = {f: open(os.path.join(HERE, f), "rb").read() for f in os.listdir(HERE) if f.endswith(".py")}
+    drift = []
+    for dirpath, dirs, files in os.walk("."):
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("node_modules", "blind")]
+        for f in files:
+            if f in mine and os.path.abspath(os.path.join(dirpath, f)) != os.path.join(HERE, f):
+                if open(os.path.join(dirpath, f), "rb").read() != mine[f]:
+                    drift.append(os.path.join(dirpath, f))
+    if drift:
+        general.append(f"{len(drift)} project cop{'y' if len(drift) == 1 else 'ies'} of the skill's scripts differ from them ("
+                       + ", ".join(sorted(drift)[:6]) + "); run the skill's scripts and carry any fix back into the skill")
+
     # report
     n_err = sum(len(v) for v in E.values()) + sum(len(v) for v in NE.values())
     n_warn = sum(len(v) for v in W.values())
     bad = {k for k, v in E.items() if v}
-    print(f"Checked {len(bank)} question(s) and {len(notes)} note(s) against {len(sources)} source file(s).")
+    print(f"Checked {len(bank)} question(s) and {len(notes)} note(s) against {len(sources)} source file(s). (scripts {VERSION})")
     for qid in sorted(bad):
         for m in E[qid]:
             print(f"  ERROR {qid}: {m}")
@@ -245,16 +309,20 @@ def main():
 
     os.makedirs("reports", exist_ok=True)
     save_json(os.path.join("reports", "check.json"), {
-        "errors": {k: v for k, v in E.items() if v}, "note_errors": dict(NE),
+        "scripts": VERSION, "errors": {k: v for k, v in E.items() if v}, "note_errors": dict(NE),
         "warnings": {k: v for k, v in W.items() if v}, "bank_warnings": general})
 
     if mark:
         changed = Counter()
         for q in bank:
             qid, st = q.get("id"), q.get("status", "draft")
-            if st == "verified" and q.get("hash") and q["hash"] != content_hash(q):
-                q["status"] = st = "draft"
-                changed["verified -> draft (edited after verification)"] += 1
+            if st == "verified" and q.get("hash") != content_hash(q):
+                if q.get("hash") and q["hash"] in legacy_hashes(q):
+                    q["hash"] = content_hash(q)
+                    changed["verified fingerprint updated from an older script version"] += 1
+                else:
+                    q["status"] = st = "draft"
+                    changed["verified -> draft (" + ("edited after verification" if q.get("hash") else "no fingerprint") + ")"] += 1
             if qid in bad and st in ("checked", "verified"):
                 q["status"] = "draft"
                 changed[f"{st} -> draft (has errors)"] += 1

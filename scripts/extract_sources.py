@@ -104,11 +104,35 @@ def docx_units(path):
     return [{"loc": "all", "text": "\n".join(paras)}]
 
 
+def _epub_spine(z):
+    """Chapter files in the book's reading order (the OPF spine), not file-name order."""
+    import posixpath
+    import xml.etree.ElementTree as ET
+    try:
+        cont = ET.fromstring(z.read("META-INF/container.xml"))
+        opf = next(e.get("full-path") for e in cont.iter() if e.tag.endswith("rootfile"))
+        root = ET.fromstring(z.read(opf))
+        base = posixpath.dirname(opf)
+        man = {e.get("id"): e.get("href") for e in root.iter() if e.tag.endswith("}item")}
+        order = [man.get(e.get("idref")) for e in root.iter() if e.tag.endswith("}itemref")]
+        names = set(z.namelist())
+        out = []
+        for h in order:
+            if not h:
+                continue
+            n = posixpath.normpath(posixpath.join(base, h.split("#")[0]))
+            if n in names and n not in out:
+                out.append(n)
+        return out
+    except (KeyError, StopIteration, ET.ParseError):
+        return []
+
+
 def epub_units(path):
     units = []
     with zipfile.ZipFile(path) as z:
-        docs = [n for n in z.namelist() if n.lower().endswith((".xhtml", ".html", ".htm"))]
-        for i, n in enumerate(sorted(docs)):
+        docs = _epub_spine(z) or sorted(n for n in z.namelist() if n.lower().endswith((".xhtml", ".html", ".htm")))
+        for n in docs:
             t = html_text(z.read(n).decode("utf-8", "replace"))
             if t.strip():
                 units.append({"loc": f"ch {len(units) + 1}", "text": t, "part": n})

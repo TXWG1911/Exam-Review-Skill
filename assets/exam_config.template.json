@@ -3,15 +3,22 @@
   "course": "COURSE 101",
   "exam": "Midterm 2",
   "exam_date": "2026-12-10",
+  "exam_time": "09:00",
+  "_help_exam_time": "Local start time (HH:MM). The review schedule's last reviews fall half a day before it.",
   "language": "en-GB",
   "ai_policy": {
-    "_help": "Step 0. Quote the syllabus or Canvas line that allows (or forbids) AI study aids. If AI is not allowed for this, stop.",
+    "_help": "Step 0. Quote the syllabus or Canvas line that allows (or forbids) AI study aids. If AI is not allowed for this, stop. In uses, say for each use whether the wording covers it, and who decided if it does not say.",
     "allows_ai_study_materials": true,
     "evidence": "Syllabus p.4: '...'",
-    "checked_on": "2026-12-03"
+    "checked_on": "2026-12-03",
+    "uses": {
+      "practice_questions_and_notes": "covered by the wording",
+      "narrated_review_video": "not used",
+      "outside_services": "none (no excerpts sent to a voice service or another AI reviewer)"
+    }
   },
   "question_types": {
-    "_help": "Share of each type in the exam, in percent. mc = multiple choice, ma = choose all that apply, tf = true/false, dd = matching, num = numerical. Leave out types the exam does not use.",
+    "_help": "Share of each type in the exam, in percent. mc = multiple choice, ma = choose all that apply, tf = true/false, dd = matching, num = numerical (needs a worked solution), sa = short answer (the student writes, then marks themselves against a model answer). Leave out types the exam does not use.",
     "mc": 60,
     "ma": 10,
     "tf": 15,
@@ -24,7 +31,7 @@
   },
   "past_papers": ["past/Quiz1.jpg", "past/Quiz2.pdf"],
   "scope": {
-    "_help": "review_guide sets the scope. lecture_only: every question must cite at least one lecture file. exclude: topics the student does not want.",
+    "_help": "review_guide sets the scope. lecture_only: every question must cite at least one lecture file (if off, the page tags questions without one 'No lecture source'). exclude: topics the student does not want.",
     "review_guide": "materials/ReviewGuide.docx",
     "lecture_only": false,
     "exclude": []

@@ -12,6 +12,7 @@ What it does, at desktop width (1280 px) and phone width (390 px):
   - renders every question and counts its options, rows or input;
   - answers one question of each type through real clicks and expects "Correct";
   - hint, "I don't know", confidence, the review queue, a mock exam to the results,
+    the student's weak-spot marks (no automatic weak/secure labels anywhere), dropping a question and Undo,
     every note, the font-size control on each view, dark mode, saved progress;
   - on a phone: no sideways scrolling, a one-row top bar, also at the largest font.
 Writes reports/app-test.md and screenshots in reports/screens/. Exit code 1 on failure.
@@ -73,10 +74,16 @@ def run_browser(path, data, shots):
     hinted = next((q for q in qs if q.get("hint") and q["type"] == "mc"), None)
     errors = []
 
+    external = []
+
+    def block(route):  # the page must work offline: record and refuse every request that leaves the file
+        external.append(route.request.url)
+        route.abort()
+
     def watch(pg, tag):
         pg.on("pageerror", lambda e: errors.append(f"{tag}: {e}"))
         pg.on("console", lambda m: errors.append(f"{tag} console: {m.text}") if m.type == "error" and "net::ERR" not in m.text and "Failed to load resource" not in m.text else None)
-        pg.route(re.compile(r"https?://fonts\.(googleapis|gstatic)\.com/.*"), lambda r: r.abort())
+        pg.route(re.compile(r"^(https?|wss?)://.*"), block)
 
     def size(pg, sel):
         return pg.evaluate("s => { const e = document.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null }", sel)
@@ -110,6 +117,7 @@ def run_browser(path, data, shots):
               if (['mc','ma','tf'].includes(q.type)) { const n = document.querySelectorAll('.opt').length, want = q.type === 'tf' ? 2 : q.opts.length; if (n !== want) bad.push(`${q.id}: ${n} options shown, ${want} expected`); }
               if (q.type === 'dd' && document.querySelectorAll('.dd select').length !== q.blanks.length) bad.push(q.id + ': matching rows missing');
               if (q.type === 'num' && !document.querySelector('#num-in')) bad.push(q.id + ': no number input');
+              if (q.type === 'sa' && !document.querySelector('#sa-in')) bad.push(q.id + ': no answer box');
             });
             A.home(); return bad; }""")
         ok("every question renders completely", not bad, "; ".join(bad[:10]))
@@ -132,7 +140,12 @@ def run_browser(path, data, shots):
                     pg.select_option(f"select[data-blank='{i}']", str(b["a"]))
             elif t == "num":
                 pg.fill("#num-in", str(q["a"]))
+            elif t == "sa":
+                pg.fill("#sa-in", q["a"])
             pg.click("[data-act='check']")
+            if t == "sa":
+                ok("short answer: 'Show model answer' reveals the model answer", pg.query_selector(".sa-model") is not None, q["id"])
+                pg.click("[data-self='got']")
             good = pg.query_selector(".verdict.ok") is not None
             ok(f"answering a {t} question with its key shows 'Correct'", good, q["id"])
             if t == "mc":
@@ -166,6 +179,141 @@ def run_browser(path, data, shots):
         pg.click("#modal .btn.primary")
         ok("mock exam can be submitted and shows results", pg.evaluate("() => window.EXAM_APP.view()") == "results" and pg.query_selector(".ring") is not None)
         pg.screenshot(path=os.path.join(shots, "desktop-5-results.png"), full_page=True)
+
+        # Weak spots are the student's own marks; the page must never infer them from scores.
+        pg.evaluate("() => window.EXAM_APP.home()")
+        ok("weak spots: the overview shows no automatic weak/secure labels",
+           pg.evaluate("() => !/Needs work|In progress|Terms secure|weakest/.test(document.querySelector('#view-home').innerText)"))
+        if not pg.evaluate("() => window.EXAM_APP.weakTerms().length"):
+            pg.click("[data-h='weak']")
+            ok("weak spots: with nothing marked, the set asks the student to mark terms first",
+               pg.query_selector("#modal.open") is not None and pg.evaluate("() => window.EXAM_APP.view()") == "home")
+            pg.keyboard.press("Escape")
+        if pg.query_selector("#view-home .wk"):
+            mark = pg.evaluate("""() => { const b = document.querySelector('#view-home .wk'), t = b.dataset.weak; b.click();
+                const nb = [...document.querySelectorAll('#view-home .wk')].find(x => x.dataset.weak === t);
+                return {t, pressed: nb ? nb.getAttribute('aria-pressed') : null, list: window.EXAM_APP.weakTerms()}; }""")
+            ok("weak spots: the star on a term marks it", mark["pressed"] == "true" and mark["list"] == [mark["t"]], mark["t"])
+            pg.screenshot(path=os.path.join(shots, "desktop-7-marked.png"), full_page=True)
+            pg.click("[data-h='weak']")
+            got = pg.evaluate("t => { const A = window.EXAM_APP, ids = A.sessionIds(), own = new Set(A.termQ(t)); return {n: ids.length, all: ids.every(id => own.has(id))}; }", mark["t"])
+            ok("weak spots: the set holds only questions on the marked term", pg.evaluate("() => window.EXAM_APP.view()") == "quiz" and got["n"] > 0 and got["all"], str(got))
+            ok("weak spots: the question shows the term as marked", pg.get_attribute("[data-act='weak']", "aria-pressed") == "true")
+            pg.keyboard.press("w")
+            off = pg.evaluate("() => window.EXAM_APP.weakTerms().length") == 0 and pg.get_attribute("[data-act='weak']", "aria-pressed") == "false"
+            pg.keyboard.press("w")
+            ok("weak spots: W unmarks and marks the question's term", off and pg.evaluate("() => window.EXAM_APP.weakTerms().length") == 1)
+            rep = pg.evaluate("() => window.EXAM_APP.report()")
+            ok("weak spots: the text lists the marked term and no score-based list",
+               mark["t"] in rep and "WEAK SPOTS I MARKED (1)" in rep and "NOT YET SECURE" not in rep)
+            pg.reload()
+            ok("weak spots: marks are kept after reload", pg.evaluate("() => window.EXAM_APP.weakTerms()") == [mark["t"]])
+
+        # Dropping a question: one small button; the question leaves every set, the scores and the mock exam.
+        n0 = len(pg.evaluate("() => window.EXAM_APP.liveIds()"))
+        two = [q["id"] for q in qs[:2]]
+        pg.evaluate("ids => window.EXAM_APP.start(ids)", two)
+        ok("drop: every question has a Drop button", pg.query_selector("[data-act='drop']") is not None)
+        pg.click("[data-act='drop']")
+        live = pg.evaluate("() => window.EXAM_APP.liveIds()")
+        ok("drop: the question leaves the pool and the set moves on",
+           len(live) == n0 - 1 and two[0] not in live and pg.evaluate("() => window.EXAM_APP.sessionIds()") == two[1:])
+        ok("drop: a short note offers Undo", pg.query_selector("#dropNote:not([hidden]) [data-undo]") is not None)
+        pg.click("#dropNote [data-undo]")
+        ok("drop: Undo brings the question back into the set",
+           len(pg.evaluate("() => window.EXAM_APP.liveIds()")) == n0 and pg.evaluate("() => window.EXAM_APP.sessionIds()") == two)
+        pg.keyboard.press("x")
+        ok("drop: the X key drops the current question", pg.evaluate("() => window.EXAM_APP.dropped()") == [two[0]])
+        ok("drop: dropped questions are listed in the text for Claude", "QUESTIONS I DROPPED (1" in pg.evaluate("() => window.EXAM_APP.report()"))
+        pg.reload()
+        ok("drop: dropped questions stay out after reload", two[0] not in pg.evaluate("() => window.EXAM_APP.liveIds()"))
+
+        # Review schedule: a question counts once per day, comes back after 1 then 3 days, and retires on the third day.
+        sch = pg.evaluate("""() => { const A = window.EXAM_APP, D = 864e5, cut = A.cutoff();
+            const sod = (t, n) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime(); };
+            const t0 = sod(cut ? cut - 20 * D : Date.UTC(2030, 0, 10), 0) + 10 * 3600e3;   // 10:00, well before the cutoff
+            const h = {n:0, c:0, box:0}, r = {};
+            A.sched(h, true, 'sure', false, t0); A.sched(h, true, 'sure', false, t0 + 3600e3); A.sched(h, true, 'sure', false, t0 + 7200e3);
+            r.sameDay = [h.box, h.due === sod(t0, 1)];
+            A.sched(h, true, 'sure', false, sod(t0, 1) + 9 * 3600e3); r.day2 = [h.box, h.due === sod(t0, 4)];
+            A.sched(h, true, 'guess', false, sod(t0, 4) + 9 * 3600e3); r.guess = [h.box, h.due === sod(t0, 5)];
+            A.sched(h, true, 'sure', true, sod(t0, 5) + 9 * 3600e3); r.hint = [h.box, h.due === sod(t0, 6)];
+            A.sched(h, true, 'sure', false, sod(t0, 6) + 9 * 3600e3); r.day3 = [h.box, h.due, h.done];
+            A.sched(h, false, 'sure', false, sod(t0, 7) + 9 * 3600e3); r.miss = [h.box, h.days.length, h.due === sod(t0, 7) + 9 * 3600e3];
+            if (cut) {
+              const g = {n:0, c:0, box:0}; A.sched(g, true, 'sure', false, cut - 2 * 3600e3); r.capped = g.due === cut;
+              const a = {n:0, c:0, box:0}, at = cut + 3600e3; A.sched(a, true, 'guess', false, at); r.afterGuess = a.due === at;
+              const b = {n:0, c:0, box:0}; A.sched(b, true, 'sure', false, cut + 3600e3); r.afterSure = b.due === null;
+            }
+            return r; }""")
+        ok("review: answering right three times on one day counts once", sch["sameDay"] == [1, True], str(sch["sameDay"]))
+        ok("review: a second day sends it 3 days ahead", sch["day2"] == [2, True], str(sch["day2"]))
+        ok("review: a right guess or a hinted answer comes back the next day without a step up",
+           sch["guess"] == [2, True] and sch["hint"] == [2, True], f"{sch['guess']} {sch['hint']}")
+        ok("review: a third separate day retires it", sch["day3"] == [3, None, True], str(sch["day3"]))
+        ok("review: a miss brings it back now and restarts the count", sch["miss"] == [0, 0, True], str(sch["miss"]))
+        if "capped" in sch:
+            ok("review: nothing is scheduled after the cutoff before the exam",
+               sch["capped"] and sch["afterGuess"] and sch["afterSure"], str({k: sch[k] for k in ("capped", "afterGuess", "afterSure")}))
+
+        # Short answers: marking yourself "missed" puts the question in review; after the model answer, no hint or rating.
+        sa = by_type.get("sa")
+        if sa:
+            pg.evaluate("id => window.EXAM_APP.start([id])", sa["id"])
+            pg.fill("#sa-in", "I am not sure about this one.")
+            pg.click("[data-act='check']")
+            ok("short answer: no confidence rating or hint once the model answer is shown",
+               pg.query_selector(".conf") is None and pg.query_selector("[data-act='hint']") is None)
+            pg.click("[data-self='miss']")
+            h = pg.evaluate("id => window.EXAM_APP.hist(id)", sa["id"])
+            ok("short answer: marking it missed puts it in review", bool(h) and h["last"] is False and h["due"] is not None, str(h)[:120])
+
+        # Weak-spot star in a mixed set: before the answer, it must not reveal which term the student marked.
+        terms_multi = [t for g in data["groups"] for t in g["terms"]]
+        if len(terms_multi) > 1:
+            leak = pg.evaluate("""() => { const A = window.EXAM_APP, Q = window.EXAM.questions;
+                const was = A.weakTerms();
+                const q = Q.find(x => (x.terms || []).length && was.includes(x.terms[0]) && A.liveIds().includes(x.id));
+                if (!q) return null;
+                const others = Q.filter(x => x.id !== q.id && !(x.terms || []).includes(q.terms[0])).slice(0, 2).map(x => x.id);
+                A.start([q.id, ...others]);
+                const before = document.querySelector("[data-act='weak']");
+                return {t: q.terms[0], was, pressed: before ? before.getAttribute('aria-pressed') : null, text: before ? before.title : ''}; }""")
+            if leak:
+                ok("weak spots: in a mixed set the star does not reveal a marked term before the answer",
+                   leak["pressed"] == "false" and leak["t"] not in leak["text"], str(leak)[:160])
+
+        # Confidence counts leave out dropped questions; the overview shows how many were dropped and can restore them.
+        pg.evaluate("() => window.EXAM_APP.home()")
+        drop_now = pg.evaluate("() => window.EXAM_APP.dropped()")
+        c_ids = [q["id"] for q in qs if q["type"] in ("mc", "tf") and q["id"] not in drop_now][:1]
+        if c_ids:
+            q = next(x for x in qs if x["id"] == c_ids[0])
+            pg.evaluate("id => window.EXAM_APP.start([id])", q["id"])
+            if pg.query_selector("[data-conf='sure']"):
+                pg.click("[data-conf='sure']")
+            key = q["a"] if q["type"] == "mc" else (0 if q["a"] else 1)
+            pg.click(f".opt[data-opt='{key}']")
+            pg.click("[data-act='check']")
+            n_before = pg.evaluate("() => window.EXAM_APP.cal().sure.n")
+            pg.click("[data-act='drop']")
+            ok("confidence counts leave out a dropped question", pg.evaluate("() => window.EXAM_APP.cal().sure.n") == n_before - 1,
+               f"{n_before} -> {pg.evaluate('() => window.EXAM_APP.cal().sure.n')}")
+        pg.evaluate("() => window.EXAM_APP.home()")
+        nd = len(pg.evaluate("() => window.EXAM_APP.dropped()"))
+        ok("the overview shows how many questions were dropped", pg.query_selector(".dropline") is not None
+           and str(nd) in pg.inner_text(".dropline"))
+        pg.click("[data-h='restore']")
+        pg.click("#modal .btn.primary")
+        ok("'Restore all' brings dropped questions back", pg.evaluate("() => window.EXAM_APP.dropped()") == []
+           and len(pg.evaluate("() => window.EXAM_APP.liveIds()")) == n0)
+        if pg.evaluate("() => window.EXAM.groups.flatMap(g => g.terms).filter(t => !window.EXAM_APP.termQ(t).length).length"):
+            ok("terms with no questions stay on the overview, marked as such", pg.query_selector(".tile.empty") is not None)
+        if any(q.get("rd") for q in qs):
+            rd = next(q for q in qs if q.get("rd"))
+            pg.evaluate("id => window.EXAM_APP.start([id])", rd["id"])
+            ok("questions with no lecture source are tagged", "no lecture source" in pg.inner_text(".qmeta").lower())
+        pg.evaluate("() => window.EXAM_APP.home()")
 
         if data.get("notes"):
             pg.click("#notesBtn")
@@ -234,7 +382,19 @@ def run_browser(path, data, shots):
         m.screenshot(path=os.path.join(shots, "phone-3-largest-font.png"), full_page=True)
         if data.get("notes"):
             m.click("#notesBtn")
-            ok("phone: notes fit the width", no_overflow(m))
+            inner = []
+            for _ in range(len(data["notes"])):
+                ok_w = no_overflow(m)
+                inner += m.evaluate("""() => [...document.querySelectorAll('.note-body table')].filter(t => {
+                    const box = t.parentElement; return t.scrollWidth > box.clientWidth + 1 || t.getBoundingClientRect().right > window.innerWidth + 1; })
+                    .map(t => document.querySelector('.note-view h1').textContent.slice(0, 40))""")
+                if not ok_w:
+                    inner.append("page overflow")
+                nxt = m.query_selector("[data-nn]:not([disabled]).primary")
+                if not nxt:
+                    break
+                nxt.click()
+            ok("phone: notes and their tables fit the width at the largest font", not inner, "; ".join(inner[:5]))
         m.emulate_media(color_scheme="dark")
         m.evaluate("() => { localStorage.clear(); }")
         m.reload()
@@ -242,6 +402,7 @@ def run_browser(path, data, shots):
         ph.close()
         browser.close()
     ok("no JavaScript errors", not errors, "; ".join(errors[:5]))
+    ok("the page makes no network requests (works offline)", not external, ", ".join(sorted(set(external))[:3]))
 
 
 def main():

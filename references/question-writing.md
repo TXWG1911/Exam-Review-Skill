@@ -33,8 +33,17 @@ each one caught costs a revision round, so write them right the first time.
 7. Negative stems ("Which is NOT…") rarely; put NOT in capitals.
 8. True/false statements are wholly true or wholly false. No half-true sentences.
 9. Matching: 3–6 rows, every option plausible for every row.
-10. Numerical: numbers that work out by hand; state the unit and the tolerance.
-11. Spread the key positions (the check warns when one letter dominates).
+10. Numerical: numbers that work out by hand; state the unit and the tolerance, and put
+    the worked solution in `work` (formula, numbers, units). The blind solver works it
+    out independently.
+11. Short answer (`sa`): ask for what the exam's short answers ask for (a definition, a
+    finding, an argument); the model answer is two or three sentences, and `points` lists
+    what a full answer must contain, one checkable idea per point. The stem must ask for
+    every point (a grader fails a solver's answer that leaves one out). The student
+    compares and marks themselves. `match` keywords are optional and no longer decide
+    anything.
+12. Spread the key positions (the check warns when one letter dominates). The page also
+    shuffles the options of every multiple-choice and matching question each session.
 
 ## Hints, explanations, knowledge
 
@@ -42,12 +51,46 @@ each one caught costs a revision round, so write them right the first time.
   the front line?"), never the answer or a synonym of it. The check rejects hints that
   contain the key.
 - **Explanation (`exp`)**: why the key is right, citing the idea; then why each tempting
-  option is wrong. Refer to options by their content, never by letter.
+  option is wrong, above all the most tempting one: name the misconception that makes it
+  attractive and correct it. Feedback that does this is what stops a student from
+  learning the distractor (Butler & Roediger, 2008). Refer to options by their content,
+  never by letter. The blind solver's "strongest wrong option" shows which one that is.
+- **Inferences**: if the key follows from how the material is arranged (an example
+  placed after a principle) rather than from a sentence that states it, write the
+  question as an application and say so in the explanation.
 - **Relevant knowledge (`know`)**: one or two sentences that place the question in the
   bigger picture: the author's argument, a date, the link to another term. Not a repeat of
   the explanation.
 - **Sources**: quote the exact words that support the key. Copy from
   `.cache/sources/text/`, not from memory. Four to forty words.
+
+## What the scripts check, and what they cannot
+
+| Required of every question | Checked by |
+| --- | --- |
+| A source quote found word for word on the cited page or slide | `check_bank.py` |
+| The quote actually supports the key (not just a real sentence on the topic) | blind solver's own evidence; the writer |
+| No slide trivia, no duplicate, hint without the key | `check_bank.py` (patterns only) |
+| One defensible key; no cue in the wording (pronouns, the one option that echoes the stem, a longer key) | blind solver |
+| Claims no stronger than the source | blind solver; the writer |
+| Short answers: the stem asks for every key point | grader |
+
+The script catches what can be matched. Everything in the second column that is not a
+script is judgement: write for it rather than relying on the check.
+
+## Other kinds of course
+
+- **Quantitative methods**: every `num` question has a worked solution in `work`, units
+  and a tolerance. Write distractors from real errors: a wrong sign, a unit not converted,
+  a rounding step too early. A quoted formula alone does not validate a result.
+- **Figures and diagrams**: if the meaning is in a diagram, transcribe the relations it
+  shows (step 1) and cite that transcription; do not test what the picture looks like.
+- **Languages and texts in another script**: quote in the original script; the matcher
+  keeps letters of every script and ignores accents. Translations in options are fine;
+  the source quote stays in the original.
+- **Essays and arguments**: short answers with `points` for the moves a good answer makes,
+  and the explanation names defensible alternatives. Do not turn a contested reading into
+  a single key.
 
 ## Past-paper mistakes
 
